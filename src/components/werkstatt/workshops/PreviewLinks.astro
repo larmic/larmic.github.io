@@ -17,7 +17,7 @@ const { noteLists = false, photos = false } = Astro.props;
 // Ein Foto allein im Absatz steht breit in der rechten Spalte (höchstens ~480 px), mehrere nebeneinander (~540 px);
 // darunter jeweils über die ganze Breite. Muss zum Raster in src/pages/redesign/workshops/[id].astro passen.
 const SIZES_ONE = '(min-width: 880px) 480px, 100vw';
-const SIZES_MANY = '(min-width: 720px) 540px, 100vw';
+const SIZES_MANY = '(min-width: 720px) 720px, 100vw';
 const PHOTO_PARAGRAPH = /<p>((?:\s*<img\b[^>]*>)+)\s*<\/p>/g;
 const photoSizes = (html: string) =>
   html.replace(PHOTO_PARAGRAPH, (p, imgs: string) => {

@@ -138,8 +138,10 @@ const subject = `Workshop: ${d.short}`;
       margin-top: 2.4em;
     }
   }
-  /* Mehrere Fotos (Zeile für Zeile im selben Absatz): Fotos an der Wand, alle sichtbar, kein Wechsel.
-     Leicht gedreht und angepinnt, ab 720 px nebeneinander, darunter gestapelt. Die Neigung steht still, also nichts für reduced motion. */
+  /* Mehrere Fotos (Zeile für Zeile im selben Absatz): Fotos an der Wand, kein automatischer Wechsel.
+     Schmal untereinander. Ab 720 px übereinander geheftet und aufgefächert: Jedes Foto überdeckt das nächste nur zu
+     einem Drittel, beide bleiben ohne Hover gut sichtbar (Touch hat kein Hover). Hover oder Tippen holt ein Foto nach
+     vorn; die kleine Bewegung dabei nur ohne reduced motion. */
   .ws-prose.md > :global(p:has(> img + img)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -149,9 +151,39 @@ const subject = `Workshop: ${d.short}`;
   }
   @container ws (min-width: 720px) {
     .ws-prose.md > :global(p:has(> img + img)) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 36px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
       align-items: start;
+      padding-bottom: 56px;
+    }
+    .ws-prose.md > :global(p:has(> img + img) > img) {
+      grid-row: 1;
+      grid-column: 1 / span 2;
+      position: relative;
+      z-index: 1;
+      cursor: zoom-in;
+    }
+    .ws-prose.md > :global(p:has(> img + img) > img:nth-of-type(even)) {
+      grid-column: 2 / span 2;
+      margin-top: 56px;
+      z-index: 2;
+    }
+    .ws-prose.md > :global(p:has(> img + img) > img:is(:hover, :active)) {
+      z-index: 3;
+      rotate: 0deg;
+      cursor: default;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-prose.md > :global(p:has(> img + img) > img) {
+      transition:
+        rotate 0.2s ease,
+        translate 0.2s ease;
+    }
+    @container ws (min-width: 720px) {
+      .ws-prose.md > :global(p:has(> img + img) > img:is(:hover, :active)) {
+        translate: 0 -4px;
+      }
     }
   }
   .ws-prose.md > :global(p:has(> img + img) > img) {
