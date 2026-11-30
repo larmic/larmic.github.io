@@ -1,5 +1,7 @@
 // Reine Logik des Blogs: Entwürfe filtern, sortieren, Serienteile ordnen und die übergreifenden Guards.
-// Die Guards werfen mit einer Meldung, die sagt, was zu tun ist; der Lader (src/data/blog.ts) ruft sie beim Build.
+// Die Guards werfen mit einer Meldung, die sagt, was zu tun ist; `assemble` ruft sie alle, der Lader
+// (src/data/blog.ts) reicht nur die Inhalte hinein.
+import { assertReadable } from './reading-time';
 
 export type PostMeta = {
   id: string;
@@ -50,6 +52,11 @@ export function formatDate(d: Date): string {
 /** „2026-11-22“ für `<time datetime>`, in UTC */
 export function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
+}
+
+/** Ein reiner Tag (Mitternacht UTC), wie YAML ihn für `2026-11-22` liefert: keine Uhrzeit, kein lokal gelesener Text */
+export function isDay(d: Date): boolean {
+  return d.getTime() % 86_400_000 === 0;
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -120,4 +127,32 @@ export function assertPosts(posts: readonly PostMeta[], series: SeriesIndex): vo
     if (!p.draft) assertCounterpart(p, byId);
   }
   for (const name of Object.keys(series)) assertSequence(name, partsOf(posts, name));
+}
+
+export type SeriesStatus = 'läuft' | 'abgeschlossen';
+
+/**
+ * Der Blog aus allen Posts und Serien: erst die Guards über alles (auch Entwürfe), dann nur noch Veröffentlichtes.
+ * Posts neueste zuerst; je Serie die Teile aufsteigend, Serien ohne veröffentlichten Teil entfallen.
+ */
+export function assemble<T extends PostMeta & { words: number }, S extends { id: string; parts: number }>(
+  posts: readonly T[],
+  series: readonly S[],
+  reserved: readonly string[],
+): { posts: T[]; series: { series: S; posts: T[]; status: SeriesStatus }[] } {
+  assertSlugs([...posts.map((p) => p.id), ...series.map((s) => s.id)], reserved);
+  assertPosts(posts, Object.fromEntries(series.map((s) => [s.id, { parts: s.parts }])));
+  for (const p of posts) assertReadable(p.id, p.words);
+
+  const live = published(posts);
+  return {
+    posts: byNewest(live),
+    series: series
+      .map((s) => {
+        const parts = partsOf(live, s.id);
+        const status: SeriesStatus = parts.length < s.parts ? 'läuft' : 'abgeschlossen';
+        return { series: s, posts: parts, status };
+      })
+      .filter((s) => s.posts.length > 0),
+  };
 }

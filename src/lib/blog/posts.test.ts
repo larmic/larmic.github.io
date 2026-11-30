@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assemble,
   assertPosts,
   assertSlugs,
   byNewest,
   formatDate,
+  isDay,
   isoDate,
   neighbours,
   partsOf,
@@ -82,13 +84,26 @@ describe('upcoming', () => {
 
 describe('Datum', () => {
   it('rechnet in UTC, unabhängig von der Zeitzone des Rechners', () => {
-    const lateInBerlin = new Date('2026-11-22T23:30:00+01:00');
-    expect(formatDate(lateInBerlin)).toBe('22.11.2026');
-    expect(isoDate(lateInBerlin)).toBe('2026-11-22');
+    // In Berlin (TZ der Tests, vitest.config.ts) ist das schon der 23.
+    const nextDayInBerlin = new Date('2026-11-22T23:30:00Z');
+    expect(formatDate(nextDayInBerlin)).toBe('22.11.2026');
+    expect(isoDate(nextDayInBerlin)).toBe('2026-11-22');
   });
 
   it('füllt Tag und Monat mit Nullen auf', () => {
     expect(formatDate(new Date('2027-01-05'))).toBe('05.01.2027');
+  });
+});
+
+describe('isDay', () => {
+  it('nimmt einen reinen Tag an, wie YAML ihn für 2026-11-22 liefert', () => {
+    expect(isDay(new Date('2026-11-22'))).toBe(true);
+  });
+
+  it('lehnt Uhrzeiten und lokal gelesene Schreibweisen ab', () => {
+    expect(isDay(new Date('2026-11-23T00:30:00+01:00'))).toBe(false);
+    expect(isDay(new Date(2026, 11, 3))).toBe(false); // „03.12.2026“ als Text: Mitternacht in Berlin, nicht in UTC
+    expect(isDay(new Date('kein Datum'))).toBe(false);
   });
 });
 
@@ -167,5 +182,56 @@ describe('assertPosts', () => {
 
   it('prüft das Gegenstück eines Entwurfs noch nicht', () => {
     expect(() => assertPosts([post('a', { draft: true, counterpart: 'kommt-noch' })], SERIES)).not.toThrow();
+  });
+});
+
+describe('assemble', () => {
+  const written = (p: PostMeta, words = 900) => ({ ...p, words });
+  const KNOWN = [{ id: 'mitwachsen', parts: 2 }];
+
+  it('zeigt Entwürfe nirgends: nicht in der Liste und nicht in der Serie', () => {
+    const blog = assemble(
+      [written(part(1)), written(part(2, { draft: true })), written(post('notiz', { draft: true }))],
+      KNOWN,
+      [],
+    );
+    expect(blog.posts.map((p) => p.id)).toEqual(['teil-1']);
+    expect(blog.series.map((s) => s.posts.map((p) => p.id))).toEqual([['teil-1']]);
+  });
+
+  it('lässt eine Serie weg, von der noch nichts veröffentlicht ist', () => {
+    expect(assemble([written(part(1, { draft: true }))], KNOWN, []).series).toEqual([]);
+  });
+
+  it('listet neueste zuerst, die Teile einer Serie aufsteigend, und reicht die Serie durch', () => {
+    const blog = assemble(
+      [written(post('notiz')), written(part(1)), written(part(2, { date: new Date('2026-12-01') }))],
+      KNOWN,
+      [],
+    );
+    expect(blog.posts.map((p) => p.id)).toEqual(['teil-2', 'teil-1', 'notiz']);
+    expect(blog.series[0]?.posts.map((p) => p.id)).toEqual(['teil-1', 'teil-2']);
+    expect(blog.series[0]?.series).toBe(KNOWN[0]);
+  });
+
+  it('nennt die Serie „läuft“, bis alle Teile veröffentlicht sind', () => {
+    const status = (posts: PostMeta[]) =>
+      assemble(
+        posts.map((p) => written(p)),
+        KNOWN,
+        [],
+      ).series[0]?.status;
+    expect(status([part(1)])).toBe('läuft');
+    expect(status([part(1), part(2, { draft: true })])).toBe('läuft');
+    expect(status([part(1), part(2)])).toBe('abgeschlossen');
+  });
+
+  it('lässt jeden Guard laufen, auch für Entwürfe', () => {
+    expect(() => assemble([written(post('serie'))], KNOWN, ['serie'])).toThrow(/reserviert/);
+    expect(() => assemble([written(post('notiz')), written(post('x'))], [{ id: 'tag', parts: 1 }], ['tag'])).toThrow(
+      /„tag“ ist für eine Adresse/,
+    );
+    expect(() => assemble([written(part(2))], KNOWN, [])).toThrow(/fehlt Teil 1/);
+    expect(() => assemble([written(post('lang', { draft: true }), 1201)], KNOWN, [])).toThrow(/lang hat 1201 Wörter/);
   });
 });

@@ -5,6 +5,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     environment: 'node',
+    // Feste Zeitzone östlich von UTC: Ein Datum, das lokal statt in UTC gerechnet wird, fällt so auf jedem Rechner auf
+    env: { TZ: 'Europe/Berlin' },
     // Der Runner der Pipeline ist mit Abdeckung gut dreimal langsamer als ein Entwickler-Rechner; die Simulationen
     // (tausende Takte, ganze Welten) brauchen dort mehr als die üblichen 5 s. Langsame Tests trotzdem billig halten.
     testTimeout: 15_000,

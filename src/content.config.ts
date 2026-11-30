@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { MATERIAL_IDS } from './data/materials';
 import { TAG_IDS, TRACK_IDS } from './data/blog-taxonomy';
+import { isDay } from './lib/blog/posts';
 
 const material = z.enum(MATERIAL_IDS);
 
@@ -42,24 +43,28 @@ const videos = defineCollection({
   }),
 });
 
-// Blog: Was ein einzelner Post erfüllen muss, steht hier. Was mehrere Posts betrifft (Teile lückenlos, Lesezeit,
+// Nur der reine Tag, wie YAML ihn liefert: „03.12.2026“ oder eine Uhrzeit ergäben still ein anderes Datum
+const day = z.date().refine(isDay, 'Datum als JJJJ-MM-TT schreiben, ohne Anführungszeichen und ohne Uhrzeit');
+
+// Blog: Unbekannte Schlüssel brechen den Build ab (strictObject), sonst veröffentlicht „drafts: true“ einen Entwurf.
+// Was ein einzelner Post erfüllen muss, steht hier. Was mehrere Posts betrifft (Teile lückenlos, Lesezeit,
 // Slugs), prüft der Lader src/data/blog.ts beim Build.
 const posts = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/posts' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string().max(51), // „<Titel> – Blog – larmic.de“ bleibt unter 70 Zeichen (html-validate)
     teaser: z.string().max(160),
-    date: z.coerce.date(),
+    date: day,
     series: z.string().optional(), // Dateiname der Serie; nur zusammen mit part
     part: z.number().int().positive().optional(),
     track: z.enum(TRACK_IDS),
     tags: z.array(z.enum(TAG_IDS)).min(1).max(4), // der erste ist der Aspekt
-    pattern: z.object({ title: z.string(), sentence: z.string() }).optional(), // Pflicht bei Serienteilen
+    pattern: z.strictObject({ title: z.string(), sentence: z.string() }).optional(), // Pflicht bei Serienteilen
     confession: z.string().optional(), // „Kleines Geständnis“: was an der Erzählung verdichtet ist
     evidence: z
-      .object({
-        asOf: z.coerce.date(),
-        items: z.array(z.object({ hash: z.string().regex(/^[0-9a-f]{7,40}$/), text: z.string() })).min(1),
+      .strictObject({
+        asOf: day,
+        items: z.array(z.strictObject({ hash: z.string().regex(/^[0-9a-f]{7,40}$/), text: z.string() })).min(1),
       })
       .optional(),
     counterpart: z.string().optional(), // Gegenstück in der anderen Spur
@@ -69,7 +74,7 @@ const posts = defineCollection({
 
 const series = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/series' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string(),
     short: z.string().max(40),
     teaser: z.string().max(160),
