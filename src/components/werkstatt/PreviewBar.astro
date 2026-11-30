@@ -1,0 +1,13 @@
+---
+// Hinweisbalken der Vorschau: führt zum Gegenstück auf der aktuellen Seite (Insel).
+import { livePath } from './ws';
+const live = livePath(Astro.url.pathname);
+---
+
+<aside class="ws-preview" aria-label="Hinweis zur Vorschau">
+  <div class="ws-wrap">
+    <p>
+      Vorschau des neuen Designs · <a href={live}>zur aktuellen Seite</a>
+    </p>
+  </div>
+</aside>

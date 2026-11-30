@@ -1,0 +1,67 @@
+---
+// Motiv aus dem Entwurf: Zeitstrahl aus Zetteln (Event Storming). Auf der Karte klein und dekorativ,
+// im Kopf der Workshop-Seite mit Zettel-Arten und Legende.
+import Note from '../Note.astro';
+
+interface Props {
+  variant?: 'card' | 'hero';
+}
+const { variant = 'card' } = Astro.props;
+const LEGEND = [
+  ['Ereignis', 'var(--n-event)'],
+  ['Befehl', 'var(--n-cmd)'],
+  ['Akteur', 'var(--n-actor)'],
+  ['Regel', 'var(--n-policy)'],
+  ['Hotspot', 'var(--n-hot)'],
+];
+---
+
+{variant === 'hero' ? (
+  <div>
+    <figure class="ws-board ws-motif">
+      <div class="ws-timeline">
+        <Note kind="actor" tilt="l3" label="Akteur">
+          Prüfling
+        </Note>
+        <Note kind="cmd" tilt="r2" label="Befehl">
+          Prüfung anmelden
+        </Note>
+        <Note tilt="l1" label="Ereignis">
+          Prüfung angemeldet
+        </Note>
+        <Note kind="policy" tilt="r3" label="Regel">
+          Termin frei?
+        </Note>
+        <Note tilt="l2" label="Ereignis">
+          Prüfung bestanden
+        </Note>
+        <Note kind="hot" tilt="r1" label="Hotspot">
+          Wer bestätigt?
+        </Note>
+      </div>
+      <p class="ws-time-axis">Zeit</p>
+      <figcaption>Ein Beispielprozess, Schritt für Schritt an der Wand.</figcaption>
+    </figure>
+    <p class="ws-legend">
+      {LEGEND.map(([label, color]) => (
+        <span>
+          <i style={`background:${color}`} />
+          {label}
+        </span>
+      ))}
+    </p>
+  </div>
+) : (
+  <div aria-hidden="true">
+    <div class="ws-timeline ws-timeline--mini">
+      <Note kind="cmd" tilt="l2">
+        Prüfung anmelden
+      </Note>
+      <Note tilt="r1">Prüfung angemeldet</Note>
+      <Note kind="hot" tilt="l1">
+        Wer bestätigt?
+      </Note>
+    </div>
+    <p class="ws-time-axis">Zeit</p>
+  </div>
+)}

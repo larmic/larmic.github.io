@@ -1,0 +1,18 @@
+---
+// Motiv aus dem Entwurf: Hexagon-Skizze (DDD und hexagonale Architektur)
+interface Props {
+  variant?: 'card' | 'hero';
+}
+const { variant = 'card' } = Astro.props;
+// Skizze wörtlich aus dem Entwurf: Filzstift-Klassen aus werkstatt.css (12. Skizzen), Name über aria-label
+const SKETCH = `<svg class="ws-sketch" viewBox="0 0 360 260" role="img" aria-label="Skizze: hexagonale Architektur. Innen der fachliche Kern, außen Adapter für REST, Web-UI, Datenbank und Queue, ihre Pfeile zeigen über Ports nach innen."><path class="sk sk-ghost" d="M93 128 137 49 227 54 272 133 222 211 132 206Z"/><path class="sk" d="M90 130 135 52H225L270 130 225 208H135Z"/><path class="f-wood sk-box" d="M134 130 157 90H203L226 130 203 170H157Z"/><text class="t t-note" x="180" y="126">Fachlicher</text><text class="t t-note" x="180" y="145">Kern</text><text class="t t-sm t-marker" x="43" y="36">Adapter</text><rect class="f-cmd sk-box" x="4" y="44" width="78" height="36" rx="2"/><text class="t t-sm t-note" x="43" y="67">REST</text><rect class="f-cmd sk-box" x="4" y="180" width="78" height="36" rx="2"/><text class="t t-sm t-note" x="43" y="203">Web-UI</text><rect class="f-metal sk-box" x="278" y="44" width="78" height="36" rx="2"/><text class="t t-sm t-note" x="317" y="67">Datenbank</text><rect class="f-metal sk-box" x="278" y="180" width="78" height="36" rx="2"/><text class="t t-sm t-note" x="317" y="203">Queue</text><path class="sk sk-thin" d="M82 62 108 88M98.3 85.4 108 88 105.4 78.3M278 62 252 88M254.6 78.3 252 88 261.7 85.4M82 198 108 172M105.4 181.7 108 172 98.3 174.6M278 198 252 172M254.6 181.7 252 172 261.7 174.6"/><circle class="sk-dot" cx="112.5" cy="91" r="5"/><circle class="sk-dot" cx="247.5" cy="91" r="5"/><circle class="sk-dot" cx="112.5" cy="169" r="5"/><circle class="sk-dot" cx="247.5" cy="169" r="5"/><text class="t t-sm t-marker" x="131" y="108">Port</text></svg>`;
+---
+
+{variant === 'hero' ? (
+  <figure class="ws-board ws-motif">
+    <Fragment set:html={SKETCH} />
+    <figcaption>Technik hängt außen dran, der fachliche Kern merkt nichts davon.</figcaption>
+  </figure>
+) : (
+  <Fragment set:html={SKETCH} />
+)}

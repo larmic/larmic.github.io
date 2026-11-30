@@ -1,0 +1,22 @@
+---
+// Lars als Voxel-Kopf (glatte Flächen, Farben aus AVATAR). Ohne ids, darf mehrmals pro Seite stehen.
+import { AVATAR } from '../../data/avatar';
+import { headIconSvg } from '../../lib/voxel/portrait';
+
+interface Props {
+  size?: 'lg' | 'sm';
+  label?: string; // gesetzt: Bild mit Namen; sonst dekorativ
+}
+const { size = 'lg', label } = Astro.props;
+const { viewBox, body } = headIconSvg(AVATAR);
+---
+
+<svg
+  class:list={['ws-avatar', size === 'sm' && 'ws-avatar--sm']}
+  viewBox={viewBox}
+  focusable="false"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  set:html={body}
+/>

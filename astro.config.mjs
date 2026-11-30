@@ -5,6 +5,8 @@ import { codeTitle } from './src/lib/blog/code-title.ts';
 
 // Reine Weiterleitungen gehören nicht in die Sitemap, auch nichts unter /spiele/ (das Spiel hat eine eigene Seite)
 const redirectPages = /^\/(about|tags|categories)\/$|^\/spiele\//;
+// Die Werkstatt-Vorschau (docs/redesign.md) gehört nie in die Sitemap: noindex, nur zum gemeinsamen Anpassen
+const previewPages = /^\/redesign\//;
 
 export default defineConfig({
   site: 'https://larmic.de',
@@ -14,7 +16,14 @@ export default defineConfig({
   // Code-Blöcke: Farben aus eigenen Tokens (blog.css) statt eines fertigen Themes, dessen Kommentare zu blass wären;
   // ```js title="datei.ts" bekommt eine Dateileiste
   markdown: { shikiConfig: { theme: 'css-variables', transformers: [codeTitle()] } },
-  integrations: [sitemap({ filter: (page) => !redirectPages.test(new URL(page).pathname) })],
+  integrations: [
+    sitemap({
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        return !redirectPages.test(path) && !previewPages.test(path);
+      },
+    }),
+  ],
   // Alte Adressen weiterleiten, für immer (Lesezeichen, auch auf dem Startbildschirm). Ziele direkt, ohne Umweg.
   redirects: {
     // Hugo

@@ -55,6 +55,24 @@ module.exports = {
       to: { path: 'sharp' },
     },
     {
+      name: 'live-site-knows-no-preview',
+      severity: 'error',
+      comment:
+        'Die Werkstatt-Vorschau unter /redesign/ (docs/redesign.md) bleibt ablösbar: Die Live-Seite importiert nichts von ihr.',
+      from: { path: '^src/', pathNot: '^src/(pages/redesign/|components/werkstatt/|layouts/RedesignPage\\.astro$)' },
+      to: { path: '^src/(pages/redesign/|components/werkstatt/|layouts/RedesignPage\\.astro$|styles/werkstatt)' },
+    },
+    {
+      name: 'preview-without-island',
+      severity: 'error',
+      comment:
+        'Die Vorschau ist eine eigene Welt ohne Insel: keine Insel-Layouts, -Komponenten, -Skripte oder -Styles. MailLink setzt mailto nur mit ClientRouter, in der Vorschau WsMailLink nutzen.',
+      from: { path: '^src/(pages/redesign/|components/werkstatt/|layouts/RedesignPage)' },
+      to: {
+        path: '^src/(layouts/(BaseLayout|IslandPage|PlainPage)|components/(Island|SiteHeader|SiteFooter|NameTiles|Clouds|SubHero|MailLink)|scripts/|styles/(global|sections|tokens|blog)\\.css)',
+      },
+    },
+    {
       name: 'no-test-in-production',
       severity: 'error',
       comment: 'Tests werden nur von Tests importiert.',

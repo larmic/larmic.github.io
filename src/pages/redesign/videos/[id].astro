@@ -1,0 +1,85 @@
+---
+// Vorschau: Seite eines Videos (Gegenstück /videos/<id>/)
+import { getCollection, render } from 'astro:content';
+import RedesignPage from '../../../layouts/RedesignPage.astro';
+import Crumbs from '../../../components/werkstatt/Crumbs.astro';
+import YouTube from '../../../components/werkstatt/videos/YouTube.astro';
+import Comments from '../../../components/Comments.astro';
+import { matClass, preview, topicOf } from '../../../components/werkstatt/ws';
+
+export async function getStaticPaths() {
+  const videos = await getCollection('videos');
+  return videos.map((v) => ({ params: { id: v.id }, props: { v } }));
+}
+const { v } = Astro.props;
+const d = v.data;
+const { Content } = await render(v);
+---
+
+<RedesignPage title={`${d.title} – Video`} description={d.teaser} section="videos">
+  <article class:list={['ws-sec', 'vp-detail', matClass(d.material)]} aria-labelledby="video-h">
+    <div class="ws-wrap">
+      <Crumbs
+        items={[
+          { label: 'Start', href: preview('/') },
+          { label: 'Videos', href: preview('/videos/') },
+          { label: d.short },
+        ]}
+      />
+      <p class="ws-kicker">Talk{d.recording === 'freitagsfruehstueck' && ' · Freitagsfrühstück'}</p>
+      <h1 class="vp-title" id="video-h">
+        {d.title}
+      </h1>
+      <p class="ws-lead">{d.teaser}</p>
+      <ul class="ws-tags" aria-label="Thema">
+        <li class:list={['ws-topic', matClass(d.material)]}>{topicOf(d.material)}</li>
+      </ul>
+
+      <div class="vp-player">
+        <YouTube id={d.youtube} title={d.title} />
+      </div>
+
+      <div class="ws-prose">
+        <Content />
+      </div>
+
+      {d.recording === 'freitagsfruehstueck' && (
+        <p class="ws-hint">
+          <strong>Hinweis:</strong> Dieses Video ist beim <em>Freitagsfrühstück</em> von{' '}
+          <a href="https://www.team-neusta.de/de">team neusta</a> entstanden, einer regelmäßigen Runde zur Weiterbildung
+          und zum technischen Austausch. Die anschließende Diskussion ist nicht Teil des Videos.
+        </p>
+      )}
+
+      <Comments />
+
+      <div class="ws-actions">
+        <a class="ws-btn ws-btn--line" href={preview('/videos/')}>
+          Alle Videos
+        </a>
+      </div>
+    </div>
+  </article>
+</RedesignPage>
+
+<style>
+  .vp-title {
+    font-size: clamp(32px, 5.6cqi, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  .ws-tags {
+    margin-top: 14px;
+  }
+  .vp-player {
+    margin-top: 28px;
+    max-width: 860px;
+  }
+  .ws-prose {
+    margin-top: 32px;
+  }
+  .ws-hint,
+  .ws-actions {
+    margin-top: 28px;
+  }
+</style>

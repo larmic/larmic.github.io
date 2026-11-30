@@ -1,0 +1,27 @@
+---
+// Faktenleiste eines Workshops: gleiche Felder und Texte wie WorkshopFacts.astro der Live-Seite.
+import type { CollectionEntry } from 'astro:content';
+import { matClass } from './ws';
+
+interface Props {
+  data: CollectionEntry<'workshops'>['data'];
+}
+const { data } = Astro.props;
+const facts: [term: string, value: string, wide?: boolean][] = [
+  ['Zielgruppe', data.audience, true],
+  ['Dauer', data.duration],
+  ['Format', data.format],
+  ['Gruppengröße', `max. ${data.groupSize} Personen`],
+  ['Schwierigkeitsgrad', data.level],
+  ['Ort', data.location, true],
+];
+---
+
+<dl class:list={['ws-facts', matClass(data.material)]}>
+  {facts.map(([term, value, wide]) => (
+    <div class:list={[wide && 'ws-facts__wide']}>
+      <dt>{term}</dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>

@@ -35,6 +35,50 @@ export default defineConfig(
     rules: { 'max-lines-per-function': ['error', { max: 167, skipBlankLines: true, skipComments: true }] },
   },
   { files: ['src/scripts/larmic-island.ts'], rules: { complexity: ['error', 26] } },
+  // Werkstatt-Vorschau (docs/redesign.md). dependency-cruiser liest keine .astro-Dateien, deshalb prüft ESLint die
+  // Grenzen auch hier: Die Live-Seite kennt die Vorschau nicht, die Vorschau nutzt keinen Insel-Code.
+  {
+    files: ['src/**'],
+    ignores: ['src/pages/redesign/**', 'src/components/werkstatt/**', 'src/layouts/RedesignPage.astro'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)(werkstatt(/|[^/]*\\.css$)|RedesignPage\\.astro$|redesign/)',
+              message: 'Die Live-Seite kennt die Werkstatt-Vorschau nicht (live-site-knows-no-preview).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Vorschau: Blog nur über loadBlog(), nie getCollection('posts' | 'series') direkt
+  {
+    files: ['src/pages/redesign/**', 'src/components/werkstatt/**', 'src/layouts/RedesignPage.astro'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '(^|/)(layouts/(BaseLayout|IslandPage|PlainPage)|(Island|SiteHeader|SiteFooter|NameTiles|Clouds|SubHero|MailLink)\\.astro$|scripts/|styles/(global|sections|tokens|blog)\\.css$)',
+              message: 'Die Vorschau nutzt keinen Insel-Code (preview-without-island); Mail-Links über WsMailLink.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.name='getCollection'][arguments.0.value=/^(posts|series)$/]",
+          message: 'Blog nur über loadBlog() aus src/data/blog.ts (filtert Entwürfe, prüft die Guards).',
+        },
+      ],
+    },
+  },
   // Konfigurationsdateien laufen in Node
   { files: ['*.{js,mjs}'], languageOptions: { globals: { URL: 'readonly', process: 'readonly' } } },
   {

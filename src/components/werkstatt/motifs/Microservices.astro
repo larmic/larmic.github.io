@@ -1,0 +1,18 @@
+---
+// Motiv aus dem Entwurf: Context Map einer Reisebuchung (Microservices)
+interface Props {
+  variant?: 'card' | 'hero';
+}
+const { variant = 'card' } = Astro.props;
+// Skizze wörtlich aus dem Entwurf: Filzstift-Klassen aus werkstatt.css (12. Skizzen), Name über aria-label
+const SKETCH = `<svg class="ws-sketch" viewBox="0 0 360 260" role="img" aria-label="Skizze: Context Map einer Reisebuchung. In der Mitte dein Buchungs-Service, er spricht mit Hotel, Flug und Mietwagen. Auf der Verbindung zum Flug ein roter Blitz: Timeout?"><path class="sk sk-thin" d="M140 100 104 66M104 76V66H114M220 100 256 66M256 76V66H246M180 158V202M173 195 180 202 187 195"/><rect class="f-metal sk-box" x="14" y="20" width="96" height="44" rx="3"/><text class="t t-note" x="62" y="47">Hotel</text><rect class="f-metal sk-box" x="250" y="20" width="96" height="44" rx="3"/><text class="t t-note" x="298" y="47">Flug</text><rect class="f-metal sk-box" x="125" y="204" width="110" height="44" rx="3"/><text class="t t-note" x="180" y="231">Mietwagen</text><rect class="f-actor sk-box" x="125" y="100" width="110" height="58" rx="3"/><text class="t t-note" x="180" y="125">Buchung</text><text class="t t-sm t-note" x="180" y="145">dein Service</text><text class="t t-sm t-marker" x="98" y="98">ACL</text><path class="sk sk-thin sk-red" d="M228 76 240 80 232 86 246 90"/><text class="t t-sm t-red" x="292" y="100">Timeout?</text></svg>`;
+---
+
+{variant === 'hero' ? (
+  <figure class="ws-board ws-motif">
+    <Fragment set:html={SKETCH} />
+    <figcaption>Eine Reisebuchung, drei Partner und jede Menge Netzwerk.</figcaption>
+  </figure>
+) : (
+  <Fragment set:html={SKETCH} />
+)}

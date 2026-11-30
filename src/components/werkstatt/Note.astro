@@ -1,0 +1,35 @@
+---
+// Zettel. Regel aus dem Entwurf: Fakten nie auf schiefe Zettel, Neigung (tilt) nur für Deko und Teaser.
+// Ein Zettel ist keine Aktion: auch als Link (as="a") bleibt er Papier, Gold gehört nur Buttons.
+import type { Material } from '../../data/materials';
+import { matClass } from './ws';
+
+interface Props {
+  as?: 'li' | 'div' | 'a';
+  href?: string;
+  kind?: 'event' | 'cmd' | 'actor' | 'policy' | 'hot' | 'paper';
+  material?: Material;
+  tilt?: 'l1' | 'l2' | 'l3' | 'r1' | 'r2' | 'r3';
+  label?: string; // Art des Zettels, klein darüber (z. B. „Ereignis“)
+  tape?: boolean;
+  size?: 'lg';
+  class?: string;
+}
+const { as: Tag = 'div', href, kind = 'event', material, tilt, label, tape = false, size, class: cls } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    'ws-note',
+    kind !== 'event' && `n-${kind}`,
+    material && matClass(material),
+    tilt && `r-${tilt}`,
+    tape && 'ws-note--tape',
+    size === 'lg' && 'ws-note--lg',
+    cls,
+  ]}
+  href={Tag === 'a' ? href : undefined}
+>
+  {label && <span class="ws-note__kind">{label}</span>}
+  <slot />
+</Tag>

@@ -1,0 +1,45 @@
+---
+// Vorschau: Übersicht aller Videos (Gegenstück /videos/)
+import { getCollection } from 'astro:content';
+import RedesignPage from '../../../layouts/RedesignPage.astro';
+import WsMe from '../../../components/werkstatt/WsMe.astro';
+import VideoCard from '../../../components/werkstatt/videos/VideoCard.astro';
+import { BUBBLES } from '../../../data/site';
+
+const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<RedesignPage
+  title="Videos"
+  description="Talks von Lars Michaelis zu Testcontainers, hexagonaler Architektur, Event Storming und Testing."
+  section="videos"
+>
+  <section class="ws-hero ws-hero--page" aria-labelledby="videos-h">
+    <div class="ws-wrap ws-hero__grid">
+      <div>
+        <svg class="ws-hero__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="7" width="40" height="27" rx="2"></rect>
+            <path d="M18 42h12M24 34v8"></path>
+          </g>
+          <path d="M20 14h3v2h3v2h3v3h-3v2h-3v2h-3z" fill="#f0a531"></path>
+        </svg>
+        <h1 id="videos-h">Videos</h1>
+        <p class="ws-lead">Einige Talks zum Nachschauen.</p>
+      </div>
+      <div class="ws-board ws-board--plain">
+        <WsMe bubble={BUBBLES.videos} />
+      </div>
+    </div>
+  </section>
+
+  <section class="ws-sec--tight" aria-label="Alle Videos">
+    <div class="ws-wrap">
+      <ul class="ws-cards">
+        {videos.map((v) => (
+          <VideoCard entry={v} />
+        ))}
+      </ul>
+    </div>
+  </section>
+</RedesignPage>

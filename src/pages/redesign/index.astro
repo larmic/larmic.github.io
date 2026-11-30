@@ -1,0 +1,315 @@
+---
+// Startseite der Werkstatt-Vorschau (Gegenstück: /). Texte wie auf der heutigen Startseite,
+// Werkzeugkisten aus KITS, Teaser aus den echten Inhalten (Workshops, Videos, Blog über loadBlog()).
+import { getCollection } from 'astro:content';
+import RedesignPage from '../../layouts/RedesignPage.astro';
+import WsMe from '../../components/werkstatt/WsMe.astro';
+import Note from '../../components/werkstatt/Note.astro';
+import Track from '../../components/werkstatt/Track.astro';
+import WsMailLink from '../../components/werkstatt/WsMailLink.astro';
+import { matClass, preview } from '../../components/werkstatt/ws';
+import { BUBBLES, FOCUS, KITS, SITE, SOCIALS } from '../../data/site';
+import { MATERIALS, type Material } from '../../data/materials';
+import { loadBlog } from '../../data/blog';
+import { formatDate, isoDate } from '../../lib/blog/posts';
+
+// Schwerpunkte tragen die Farbe ihres Themas; unbekannte Einträge bleiben Holz (Architektur)
+const FOCUS_MATERIAL: Partial<Record<string, Material>> = {
+  'Event Storming': 'ki',
+  Microservices: 'ops',
+  DevSecOps: 'ops',
+};
+
+const workshops = (await getCollection('workshops', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
+const blog = await loadBlog();
+const latest = blog.posts[0];
+const latestSeries = latest?.data.series ? blog.series.find((s) => s.entry.id === latest.data.series) : undefined;
+
+/** 'a, b und c' */
+const listing = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} und ${items.at(-1)}` : (items[0] ?? '');
+---
+
+<RedesignPage section="start">
+  <!-- Hero -->
+  <section class="ws-hero" aria-labelledby="name-h">
+    <div class="ws-wrap ws-hero__grid">
+      <div>
+        <h1 class="ws-name" id="name-h">
+          <mark>LAR</mark>S <mark>MIC</mark>HAELIS
+        </h1>
+        <p class="ws-role">Entwickler, Architekt, Speaker und Berater</p>
+        <p class="ws-lead">
+          Ich baue Software mit fachlichem Kern – heute oft gemeinsam mit KI, aber mit klaren Leitplanken. Dazu gebe ich
+          Workshops zu Domain-Driven Design, Event Storming und Microservices und spreche auf Konferenzen über
+          Architektur und Testing.
+        </p>
+        <div class="ws-actions">
+          <a class="ws-btn ws-btn--gold" href={preview('/workshops/')}>
+            Workshops ansehen
+          </a>
+        </div>
+      </div>
+      <figure class="ws-board">
+        <WsMe bubble={BUBBLES.about} />
+        <ul class="ws-legend-notes" aria-label="Meine Themen">
+          <Note as="li" material="hw" tilt="l2">
+            Architektur
+          </Note>
+          <Note as="li" material="ops" tilt="r1">
+            DevOps
+          </Note>
+          <Note as="li" material="ki" tilt="l1">
+            KI mit Leitplanken
+          </Note>
+          <Note as="li" material="gr" tilt="r2">
+            Testing
+          </Note>
+        </ul>
+        <figcaption>
+          Die Farben stehen für Themen: Holz Architektur, Metall DevOps, Kristall KI und Event Storming, Gras Testing.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Über mich -->
+  <section class="ws-sec ws-sec--tight" aria-labelledby="ueber-h">
+    <div class="ws-wrap">
+      <div class="ws-sec-head">
+        <h2 class="ws-scribble" id="ueber-h">
+          Über mich
+        </h2>
+        <p>Entwicklung, Architektur und KI mit Leitplanken.</p>
+      </div>
+      <div class="ws-split">
+        <div class="ws-prose">
+          <p>
+            Ich baue Software von der Datenbank bis zum Button – und bringe sie sicher in Produktion. Fullstack also,
+            mit einer ordentlichen Portion DevSecOps. Seit über 20 Jahren bei{' '}
+            <a href="https://www.team-neusta.de/de">team neusta</a>.
+          </p>
+          <p>
+            Am liebsten entwerfe ich Architekturen mit fachlichem Kern: Domain-Driven Design, hexagonale Architektur,
+            Microservices. Und mit Event Storming hole ich alle an einen Tisch.
+          </p>
+          <p>
+            Dann kam die KI. Erst habe ich einfach mit ihr programmiert, heute arbeite ich spec-driven nach eigenem
+            Prozess. Die KI darf viel, aber nicht alles: Sie bekommt Leitplanken und harte Guard-Gates –
+            deterministische Regeln, an denen kein Prompt vorbeikommt.
+          </p>
+          <p>
+            Die Programmiersprache wird dabei immer unwichtiger. Was zählt, ist richtig gute Software – mit fachlichem
+            Kern und sauberer Architektur, egal ob ein Mensch oder eine KI tippt. Genau darum geht es in meinen
+            Workshops.
+          </p>
+          <p>
+            Lust auf einen Workshop oder Beratung für dein Team? Alles dazu unter{' '}
+            <a href={preview('/workshops/')}>Workshops</a>. Für alles andere: Schreib mir an <WsMailLink />.
+          </p>
+        </div>
+        <div class="st-side">
+          <h3>Schwerpunkte</h3>
+          <ul class="ws-tags">
+            {FOCUS.map((f) => (
+              <li class:list={['ws-chip', matClass(FOCUS_MATERIAL[f] ?? 'hw')]}>{f}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Werkzeugwand -->
+  <section class="ws-sec" aria-labelledby="kits-h">
+    <div class="ws-wrap">
+      <div class="ws-sec-head">
+        <h2 class="ws-scribble" id="kits-h">
+          Werkzeugkisten
+        </h2>
+        <p>Womit ich arbeite, sortiert nach Thema.</p>
+      </div>
+      <div class="ws-kits">
+        {KITS.map((kit) => (
+          <section class:list={['ws-kit', matClass(kit.id)]} aria-labelledby={`kit-${kit.id}`}>
+            <div class="ws-kit__head">
+              <h3 id={`kit-${kit.id}`}>{kit.title}</h3>
+              <p>{kit.sub}</p>
+            </div>
+            <ul class="ws-kit__wall">
+              {kit.items.map((it) => (
+                <li class="ws-tool" style={`--c:${it.color}`}>
+                  {it.label}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser Workshops -->
+  {workshops.length > 0 && (
+    <section class="ws-sec" aria-labelledby="tws-h">
+      <div class="ws-wrap">
+        <div class="ws-sec-head">
+          <h2 class="ws-scribble" id="tws-h">
+            Workshops
+          </h2>
+          <p>Für Teams, die Fachlichkeit und Architektur zusammenbringen wollen.</p>
+        </div>
+        <ul class="ws-notes ws-notes--3 st-ws-notes">
+          {workshops.map((w) => (
+            <li>
+              <Note
+                as="a"
+                href={preview(`/workshops/${w.id}/`)}
+                material={w.data.material}
+                label={`${w.data.duration} · ${w.data.level}`}
+              >
+                {w.data.short}
+                <small>{w.data.teaser}</small>
+              </Note>
+            </li>
+          ))}
+        </ul>
+        <div class="ws-actions st-more">
+          <a class="ws-btn ws-btn--line" href={preview('/workshops/')}>
+            Alle Workshops
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Teaser Videos, Blog und Kontakt -->
+  <section class="ws-sec" aria-labelledby="mehr-h">
+    <div class="ws-wrap">
+      <div class="ws-sec-head">
+        <h2 class="ws-scribble" id="mehr-h">
+          Zum Nachschauen und Nachlesen
+        </h2>
+      </div>
+      <div class="ws-cards">
+        {videos.length > 0 && (
+          <article class="ws-card ws-mat-metal">
+            <div class="ws-video__screen">
+              <svg
+                class="ws-video__play"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+                style={`--play:${MATERIALS.ops.play}`}
+              >
+                <path fill="currentColor" d="M4 2H6V3H8V4H10V5H12V6H14V10H12V11H10V12H8V13H6V14H4Z" />
+              </svg>
+              <span class="ws-video__label">
+                {videos.length} {videos.length === 1 ? 'Talk' : 'Talks'}
+              </span>
+            </div>
+            <div class="ws-card__body">
+              <p class="ws-kicker">Videos</p>
+              <h3>Einige Talks zum Nachschauen</h3>
+              <p>{listing(videos.map((v) => v.data.short))}.</p>
+              <div class="ws-card__foot">
+                <a href={preview('/videos/')}>Alle Videos</a>
+              </div>
+            </div>
+          </article>
+        )}
+        {latest && (
+          <article class:list={['ws-card', matClass(latestSeries?.entry.data.material ?? 'ki')]}>
+            <div class="ws-card__art">
+              <div class="st-teaser-head">
+                <svg class="st-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                  <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 8h38M5 26h38M5 44h38M7 8v36M41 8v36" />
+                    <path d="M12 25V13M17 25V11M22 25V15M27 43V31M33 43l-4-10" />
+                  </g>
+                </svg>
+                <Track track={latest.data.track} />
+              </div>
+            </div>
+            <div class="ws-card__body">
+              <p class="ws-kicker">
+                Blog
+                {latestSeries &&
+                  latest.data.part !== undefined &&
+                  ` · ${latestSeries.entry.data.short} · Teil ${latest.data.part} von ${latestSeries.entry.data.parts}`}
+              </p>
+              <h3>{latest.data.title}</h3>
+              <p>{latest.data.teaser}</p>
+              <p class="ws-card__meta">
+                <time datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time> · {latest.minutes} Min.
+                Lesezeit
+              </p>
+              <div class="ws-card__foot st-foot">
+                <a href={preview(`/blog/${latest.id}/`)}>
+                  Weiterlesen<span class="ws-sr">: {latest.data.title}</span>
+                </a>
+                <a href={preview('/blog/')}>Zum Blog</a>
+              </div>
+            </div>
+          </article>
+        )}
+        <article class="ws-card ws-mat-wood">
+          <div class="ws-card__body">
+            <p class="ws-kicker">Kontakt</p>
+            <h3>Schreib mir</h3>
+            <p>
+              Für Workshops und Beratung: <WsMailLink address={SITE.workshopMail} />. Für alles andere: <WsMailLink />.
+            </p>
+            <p class="ws-card__meta">Auch zu finden auf {listing(SOCIALS.map((s) => s.name))}.</p>
+            <div class="ws-card__foot">
+              <a class="ws-btn ws-btn--gold ws-btn--sm" href={preview('/workshops/#anfrage')}>
+                Workshop anfragen
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</RedesignPage>
+
+<style>
+  .st-ws-notes {
+    margin-top: 4px;
+  }
+  .st-ws-notes :global(.ws-note) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 120px;
+  }
+  .st-ws-notes small {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .st-more {
+    margin-top: 22px;
+  }
+  .st-icon {
+    width: 40px;
+    height: 40px;
+    color: var(--ws-marker);
+    display: block;
+  }
+  .st-teaser-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .st-side h3 {
+    margin-bottom: 12px;
+  }
+  .st-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+</style>

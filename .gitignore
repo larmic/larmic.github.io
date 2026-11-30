@@ -10,3 +10,6 @@ npm-debug.log*
 test-results/
 playwright-report/
 coverage/
+
+# Astro-Konfiguration der Agenten (XDG_CONFIG_HOME)
+.xdg/

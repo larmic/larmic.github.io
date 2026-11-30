@@ -1,0 +1,18 @@
+---
+// Motiv aus dem Entwurf: Domain Story (DDD für Nicht-Techniker:innen)
+interface Props {
+  variant?: 'card' | 'hero';
+}
+const { variant = 'card' } = Astro.props;
+// Skizze wörtlich aus dem Entwurf: Filzstift-Klassen aus werkstatt.css (12. Skizzen), Name über aria-label
+const SKETCH = `<svg class="ws-sketch" viewBox="0 0 360 210" role="img" aria-label="Skizze: Domain Story. 1: Kundin schickt Antrag an Fachbereich. 2: Fachbereich bestätigt Termin an Kundin."><circle class="sk" cx="44" cy="40" r="10"/><path class="sk" d="M44 50V84M26 62H62M44 84 32 106M44 84 56 106"/><text class="t" x="44" y="130">Kundin</text><circle class="sk" cx="316" cy="40" r="10"/><path class="sk" d="M316 50V84M298 62H334M316 84 304 106M316 84 328 106"/><text class="t" x="316" y="130">Fachbereich</text><rect class="f-wood sk-box" x="150" y="34" width="60" height="42" rx="2"/><text class="t t-sm t-note" x="180" y="60">Antrag</text><rect class="f-wood sk-box" x="150" y="150" width="60" height="42" rx="2"/><text class="t t-sm t-note" x="180" y="176">Termin</text><path class="sk sk-thin" d="M66 62 146 56M137.9 52.1 146 56 138.6 61.1M214 56 294 62M286.6 56.9 294 62 285.9 65.9M296 98 214 164M222.9 162.6 214 164 217.2 155.6M146 170 64 100M67 108.5 64 100 72.9 101.6"/><circle class="sk-dot" cx="106" cy="36" r="11"/><text class="t-num" x="106" y="41">1</text><text class="t t-sm t-marker" x="106" y="82">schickt</text><text class="t t-sm t-marker" x="254" y="84">an</text><circle class="sk-dot" cx="268" cy="148" r="11"/><text class="t-num" x="268" y="153">2</text><text class="t t-sm t-marker" x="230" y="112">bestätigt</text><text class="t t-sm t-marker" x="92" y="152">an</text></svg>`;
+---
+
+{variant === 'hero' ? (
+  <figure class="ws-board ws-motif">
+    <Fragment set:html={SKETCH} />
+    <figcaption>Erzählt wie ein Comic: Wer macht was womit?</figcaption>
+  </figure>
+) : (
+  <Fragment set:html={SKETCH} />
+)}

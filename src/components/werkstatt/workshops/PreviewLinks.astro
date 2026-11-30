@@ -1,0 +1,12 @@
+---
+// Gerendertes Markdown der Vorschau: Links auf Seiten der Live-Seite, die es in der Vorschau gibt
+// (/, /workshops/…, /videos/…, /blog/… außer dem Feed), zeigen auf ihr Gegenstück unter /redesign/.
+// So bleibt man beim Lesen in der Vorschau, und das Markdown bleibt unverändert die einzige Quelle.
+import { preview } from '../ws';
+
+const html = await Astro.slots.render('default');
+const LIVE = /href="(?:https:\/\/larmic\.de)?(\/(?:(?:workshops|videos|blog)\/(?!rss\.xml")[^"]*)?)"/g;
+const out = html.replace(LIVE, (_, path: string) => `href="${preview(path)}"`);
+---
+
+<Fragment set:html={out} />

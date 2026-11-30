@@ -1,0 +1,16 @@
+---
+// Voxel-Kopf mit Sprechblase. Texte aus BUBBLES (src/data/site.ts).
+import VoxelHead from './VoxelHead.astro';
+
+interface Props {
+  bubble: string;
+  label?: string;
+  class?: string;
+}
+const { bubble, label = 'Lars als Voxel-Kopf', class: cls } = Astro.props;
+---
+
+<div class:list={['ws-me', cls]}>
+  <VoxelHead label={label} />
+  <p class="ws-bubble">{bubble}</p>
+</div>

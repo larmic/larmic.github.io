@@ -1,0 +1,43 @@
+---
+// Kopf der Vorschau: Marke und Text-Navigation. aria-current="page" nur, wenn der Link die Seite selbst ist,
+// "true" auf Unterseiten des Bereichs (wie der Ruheblock der Insel).
+import GrassCube from './GrassCube.astro';
+import { preview, type Section } from './ws';
+
+interface Props {
+  section?: Section;
+}
+const { section } = Astro.props;
+const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const items: { id: Section; label: string; href: string }[] = [
+  { id: 'start', label: 'Start', href: preview('/') },
+  { id: 'workshops', label: 'Workshops', href: preview('/workshops/') },
+  { id: 'videos', label: 'Videos', href: preview('/videos/') },
+  { id: 'blog', label: 'Blog', href: preview('/blog/') },
+];
+const current = (item: (typeof items)[number]) =>
+  here === item.href ? 'page' : section === item.id ? 'true' : undefined;
+---
+
+<header class="ws-top">
+  <div class="ws-wrap">
+    <a class="ws-brand" href={preview('/')}>
+      <GrassCube class="ws-cube" />
+      <span>
+        larmic<span class="ws-tld">.de</span>
+        <small>Lars Michaelis</small>
+      </span>
+    </a>
+    <nav class="ws-nav" aria-label="Hauptnavigation">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={item.href} aria-current={current(item)}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

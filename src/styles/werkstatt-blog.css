@@ -1,0 +1,91 @@
+/* Blog der Werkstatt-Vorschau (siehe docs/redesign.md): nur von den Seiten unter /redesign/blog/ importiert,
+   wie blog.css auf der Live-Seite. Code-Blöcke kommen aus Shiki (Theme css-variables) und dem code-title-Transformer
+   (<figure class="code"><figcaption class="code-file">), nicht aus .ws-code: Darum hier dieselben Stile auf diese Klassen. */
+
+.ws .astro-code {
+  --astro-code-background: var(--ws-code-bg);
+  --astro-code-foreground: var(--ws-code-text);
+  --astro-code-token-keyword: #ffb454;
+  --astro-code-token-constant: #7fd1f5;
+  --astro-code-token-string: #a5d86e;
+  --astro-code-token-string-expression: #a5d86e;
+  --astro-code-token-comment: #8b95a8;
+  --astro-code-token-function: #9fe0c7;
+  --astro-code-token-parameter: var(--ws-code-text);
+  --astro-code-token-punctuation: #c9d1dd;
+  --astro-code-token-link: #7fd1f5;
+}
+
+/* Code-Block mit oder ohne Dateileiste */
+.ws .ws-prose pre.astro-code,
+.ws .ws-prose figure.code {
+  max-width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--ws-shadow);
+}
+.ws .ws-prose pre.astro-code {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: var(--ws-mono);
+  font-size: 15px;
+  line-height: 1.55;
+  tab-size: 2;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+.ws .ws-prose figure.code {
+  background: var(--ws-code-bg);
+  color: var(--ws-code-text);
+}
+.ws .ws-prose figure.code pre.astro-code {
+  border-radius: 0;
+  box-shadow: none;
+}
+.ws .ws-prose pre.astro-code code {
+  font-family: inherit;
+}
+.ws .ws-prose pre.astro-code:focus-visible {
+  outline: 3px solid var(--ws-gold);
+  outline-offset: -3px;
+}
+.ws .ws-prose figure.code > figcaption.code-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--ws-code-bar);
+  color: var(--ws-code-text);
+  font-family: var(--ws-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ws .ws-prose figure.code > figcaption.code-file::before {
+  content: '';
+  width: 10px;
+  height: 12px;
+  border: 2px solid var(--ws-code-muted);
+  border-radius: 2px;
+  flex: none;
+}
+
+/* Sprungmarken aus dem Inhaltsverzeichnis nicht direkt an die Fensterkante */
+.ws .ws-prose :is(h2, h3) {
+  scroll-margin-top: 24px;
+}
+
+/* Abstand der Abschnitte unter dem Artikel (Themen, Weiterlesen) */
+.ws .ws-after {
+  display: grid;
+  gap: 28px;
+  margin-top: 40px;
+  max-width: var(--ws-measure);
+}
+.ws .ws-after h2 {
+  font-size: 20px;
+}

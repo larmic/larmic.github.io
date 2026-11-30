@@ -1,0 +1,37 @@
+---
+// Mail-Link der Vorschau, Prinzip wie MailLink.astro: kein mailto und keine Adresse am Stück im HTML.
+// Ohne ClientRouter feuert astro:page-load nicht, deshalb setzt das Skript die Links direkt beim Laden.
+// Eigene data-Attribute, damit nie zwei Skripte dieselben Links anfassen.
+import { SITE } from '../../data/site';
+
+interface Props {
+  address?: string;
+  subject?: string;
+  label?: string;
+  fallback?: string;
+  class?: string;
+}
+const { address = SITE.mail, subject, label, fallback = '/impressum/', class: cls } = Astro.props;
+const [user, domain] = address.split('@');
+---
+
+<a
+  class={cls}
+  href={fallback}
+  data-ws-mail-user={user}
+  data-ws-mail-domain={domain}
+  data-ws-mail-subject={subject}
+  data-ws-mail-show={label ? undefined : ''}
+>
+  {label ?? `${user}[at]${domain}`}
+</a>
+
+<script>
+  // Module laufen erst, wenn das HTML steht
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-ws-mail-user]')) {
+    const address = `${a.dataset.wsMailUser}@${a.dataset.wsMailDomain}`;
+    const subject = a.dataset.wsMailSubject;
+    a.href = `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
+    if (a.hasAttribute('data-ws-mail-show')) a.textContent = address;
+  }
+</script>

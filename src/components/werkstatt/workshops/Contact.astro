@@ -1,0 +1,48 @@
+---
+// Anfrageblock der Workshop-Seiten (#anfrage, genau einmal pro Seite). Anbieter erkennbar wie WorkshopProvider.astro
+// der Live-Seite (§ 6 DDG): Lars als Mitarbeiter von team neusta, Vertragspartner ist die neusta GmbH.
+import { SITE } from '../../../data/site';
+import WsMailLink from '../WsMailLink.astro';
+
+interface Props {
+  heading: string;
+  subject: string; // Betreff der Mail
+}
+const { heading, subject } = Astro.props;
+const ASK = [
+  ['actor', 'Wer ist dabei?'],
+  ['cmd', 'Wunschzeitraum'],
+  ['policy', 'Bei uns oder bei euch'],
+  ['event', 'Welcher Prozess, welches Projekt?'],
+];
+---
+
+<section class="ws-contact" id="anfrage" aria-labelledby="anfrage-h">
+  <div class="ws-wrap ws-contact__grid">
+    <div>
+      <h2 id="anfrage-h" class="ws-scribble">
+        {heading}
+      </h2>
+      <p>Schreib kurz, worum es geht und wer dabei sein soll. Dann finden wir einen Termin.</p>
+      <div class="ws-actions">
+        <WsMailLink
+          address={SITE.workshopMail}
+          subject={subject}
+          label="Workshop anfragen"
+          fallback="#anfrage"
+          class="ws-btn ws-btn--gold"
+        />
+      </div>
+      <p class="ws-legal">
+        Workshops und Beratung biete ich als Mitarbeiter von <a href="https://www.team-neusta.de/de">team neusta</a> an.
+        Vertragspartner ist die neusta GmbH. Anfragen gern an{' '}
+        <WsMailLink address={SITE.workshopMail} subject={subject} fallback="#anfrage" class="ws-mail" />.
+      </p>
+    </div>
+    <ul class="ws-ask" aria-label="Hilfreich für die Anfrage">
+      {ASK.map(([kind, text]) => (
+        <li class:list={['ws-note', kind !== 'event' && `n-${kind}`]}>{text}</li>
+      ))}
+    </ul>
+  </div>
+</section>
