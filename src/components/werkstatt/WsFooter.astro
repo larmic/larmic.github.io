@@ -3,7 +3,7 @@
 // Regeln wie der Pilz-Block der Insel: normaler Link im selben Tab, kein target/rel/aria-label, ↗ aria-hidden, Domain als sr-only.
 import { MITWACHSEN, ROLE, SOCIALS } from '../../data/site';
 import Mushroom from './Mushroom.astro';
-import VoxelHead from './VoxelHead.astro';
+import Avatar from './Avatar.astro';
 import WsMailLink from './WsMailLink.astro';
 const year = new Date().getFullYear();
 ---
@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
 <footer class="ws-foot">
   <div class="ws-wrap ws-foot__grid">
     <div class="ws-foot__me">
-      <VoxelHead size="sm" />
+      <Avatar size="sm" />
       <p>
         <strong>larmic.de</strong>
         <br />

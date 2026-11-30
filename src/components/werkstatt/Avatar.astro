@@ -1,0 +1,22 @@
+---
+// Lars als rundes Foto (src/assets/lars-avatar.webp). Immer mit Alt-Text: leere alt-Attribute verbietet html-validate (wcag/h37).
+import { Image } from 'astro:assets';
+import avatar from '../../assets/lars-avatar.webp';
+
+interface Props {
+  size?: 'lg' | 'sm';
+  label?: string;
+}
+const { size = 'lg', label = 'Lars Michaelis' } = Astro.props;
+const px = size === 'sm' ? 44 : 84;
+---
+
+<Image
+  class:list={['ws-avatar', size === 'sm' && 'ws-avatar--sm']}
+  src={avatar}
+  alt={label}
+  width={px}
+  height={px}
+  densities={[1, 2, 3]}
+  loading={size === 'sm' ? 'lazy' : 'eager'}
+/>

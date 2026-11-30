@@ -30,7 +30,7 @@ Impressum, Datenschutz, 404 und Feed gibt es nur einmal: Die Vorschau verlinkt `
 - `src/styles/werkstatt.css` – das Designsystem des Entwurfs (Abschnitte 1–25, alles unter `.ws`), dazu Seitenrahmen, Hinweisbalken und Regeln für gerendertes Markdown in `.ws-prose`. Nur `RedesignPage` importiert die Datei. `.ws` sitzt auf `<body>`: Tokens, Dunkelmodus und der Container `ws` gelten für die ganze Seite.
 - `src/styles/werkstatt-blog.css` – nur von den Vorschau-Blogseiten importiert (Code-Farben, Dateileiste).
 - `src/components/werkstatt/` – Komponenten der Vorschau; `ws.ts` mit `preview()`, `livePath()`, `matClass()`, `topicOf()`, `PLAY_PATH`. Jeder interne Link entsteht über `preview()`.
-- `src/lib/voxel/portrait.ts` – der Voxel-Kopf als flaches Porträt (glatte Flächen wie im Entwurf, Farben, Bart und Brille aus `AVATAR`), ohne ids, mehrmals pro Seite einsetzbar. Getestet in `portrait.test.ts`.
+- `src/components/werkstatt/Avatar.astro` – Lars als rundes Foto aus `src/assets/lars-avatar.webp` (512 px, über `astro:assets` in 1×/2×/3×), mit Sprechblase in `WsMe.astro`, klein im Fuß.
 - Schrift: Nunito lokal über `@fontsource` (400, 600, 700, 800), keine Pixelschrift. Pixel gibt es nur im Grasblock-Signet der Marke (gleicher Würfel wie das Favicon) und im Play-Symbol der Videos.
 - Seitenspezifisches CSS steht als scoped `<style>` in der Seite oder Komponente, nicht in `werkstatt.css`.
 
@@ -54,7 +54,7 @@ Die Abweichungen gelten nur unter `/redesign/`, bis Lars entscheidet. Die Live-S
 - **verify:dist** (`previewLinks` in `scripts/dist.ts`, getestet): Keine Seite außerhalb von `dist/redesign/` verlinkt `/redesign…` oder `https://(www.)larmic.de/redesign…`. Mutationsprobe: ein Link auf `/redesign/` im Markdown eines Videos schlägt an.
 - **verify:html**, **verify:bundles**: decken die Vorschau ohne Änderung ab. Deshalb ist der `<title>` wie auf der Live-Seite (ein Zusatz „Vorschau“ sprengt bei langen Blogtiteln 70 Zeichen), und Kopf und Grasblock kommen ohne ids aus.
 - **e2e/redesign.spec.ts**: alle Vorschau-Seiten (aus `dist/redesign/**/index.html` gelesen, neue Seiten und Inhalte sind ohne Pflege dabei) mit Status, kein Ersatz-Motiv, `noindex`, Hinweisbalken, erlaubten Linkzielen, Pilz-Tür in Kopf und Fuß, Blog nicht in Navigation, Kopf, Fuß und Startseite, kein Materialname im Text, Mail-Adressen ungetrennt, `mailto` nach dem Laden, ohne JavaScript, Entwurf ohne Seite, Player ohne externe Verbindung, keine Vorschau in der Sitemap, Handybreite 360 und 375 px ohne seitliches Scrollen, axe nach WCAG 2.2 AA hell und dunkel.
-- **Unit-Tests**: `src/lib/voxel/portrait.test.ts` (Coverage von `src/lib`), `src/components/werkstatt/ws.test.ts`.
+- **Unit-Tests**: `src/components/werkstatt/ws.test.ts`; das Avatar-Foto prüft `src/assets/assets.test.ts` wie alle Bilder.
 
 ## Motive der Workshops
 
@@ -69,7 +69,7 @@ Jeder Workshop hat ein Motiv (`components/werkstatt/Motif.astro`): Zeitstrahl f�
 
 ## Entfernen
 
-1. Ordner `src/pages/redesign/` und `src/components/werkstatt/` löschen, dazu `src/layouts/RedesignPage.astro`, `src/styles/werkstatt.css`, `src/styles/werkstatt-blog.css`, `src/lib/voxel/portrait.ts` samt Test und `e2e/redesign.spec.ts`.
+1. Ordner `src/pages/redesign/` und `src/components/werkstatt/` löschen, dazu `src/layouts/RedesignPage.astro`, `src/styles/werkstatt.css`, `src/styles/werkstatt-blog.css`, `src/assets/lars-avatar.webp` (falls die Live-Seite es nicht nutzt) und `e2e/redesign.spec.ts`.
 2. In `astro.config.mjs` die Regex `previewPages` streichen, in `package.json` den zweiten `linkinator`-Lauf aus `verify:links`.
 3. Die Regeln `live-site-knows-no-preview` und `preview-without-island` aus `.dependency-cruiser.cjs`, die Vorschau-Blöcke aus `eslint.config.js` und die Prüfung `previewLinks` aus `scripts/dist.ts`, `dist.test.ts` und `verify-dist.ts` entfernen.
 4. Diese Datei löschen.
