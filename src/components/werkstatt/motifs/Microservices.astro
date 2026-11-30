@@ -1,20 +1,24 @@
 ---
-// Motiv: Context Map einer Reisebuchung (Microservices). Buchung ruft Hotel (ACL) und Flug (Timeout?),
+// Motiv: Context Map einer Reisebuchung (Microservices). Buchung ruft Hotel (REST) und Flug (Timeout?),
 // Mietwagen meldet sich per Event zurück.
+import Sketch from './Sketch.astro';
+
 interface Props {
   variant?: 'card' | 'hero';
 }
 const { variant = 'card' } = Astro.props;
 // Filzstift-Klassen aus werkstatt.css (12. Skizzen), Zettel- und Materialfarben über CSS-Variablen (hell und dunkel).
-// viewBox 320×150 passt in die Karte (max. 150 px hoch), Schrift bleibt dort ab 360 px ≥ 12 px. Name über aria-label.
-const SKETCH = `<svg class="ws-sketch" viewBox="0 0 320 150" role="img" aria-label="Skizze: Context Map einer Reisebuchung. Dein Buchungs-Service ruft Hotel über einen Anti-Corruption-Layer und Flug auf, Mietwagen meldet sich per Event zurück. Auf der Leitung zum Flug ein roter Blitz: Timeout?"><path class="sk sk-thin" d="M110 56Q160 24 212 22M203.9 18 212 22 204.3 26.6"/><path class="sk sk-thin" d="M110 76H145"/><path class="sk sk-thin" d="M173 75Q190 75 212 75M204.1 70.7 212 75 204.1 79.3"/><path style="fill:var(--ws-marker-red)" d="M163 58 150 78H159L154 95 170 72H161Z"/><text class="t t-sm t-red" x="166" y="110">Timeout?</text><path class="sk sk-thin sk-dash" d="M214 130Q120 148 72 111M75.6 119.2 72 111 80.9 112.4"/><text class="t t-sm t-marker" x="140" y="26">ACL</text><g transform="rotate(-3 56 72)"><rect x="5.5" y="43" width="104" height="64" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="4" y="40" width="104" height="64" rx="2" style="fill:var(--n-actor)"/><text class="t t-note" x="56" y="69.3" style="font-size:18px">Buchung</text><text class="t t-sm t-note" x="56" y="90.9">dein Service</text></g><g transform="rotate(3 267 22)"><rect x="219.5" y="7" width="98" height="36" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="218" y="4" width="98" height="36" rx="2" style="fill:var(--mat-note, var(--n-paper))"/><rect x="218" y="4" width="98" height="6" rx="1" style="fill:var(--mat, var(--ws-marker))"/><text class="t t-note" x="267" y="29.6">Hotel</text></g><g transform="rotate(-2 267 75)"><rect x="219.5" y="60" width="98" height="36" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="218" y="57" width="98" height="36" rx="2" style="fill:var(--mat-note, var(--n-paper))"/><rect x="218" y="57" width="98" height="6" rx="1" style="fill:var(--mat, var(--ws-marker))"/><text class="t t-note" x="267" y="82.6">Flug</text></g><g transform="rotate(2 267 128)"><rect x="219.5" y="113" width="98" height="36" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="218" y="110" width="98" height="36" rx="2" style="fill:var(--mat-note, var(--n-paper))"/><rect x="218" y="110" width="98" height="6" rx="1" style="fill:var(--mat, var(--ws-marker))"/><text class="t t-note" x="267" y="135.6">Mietwagen</text></g><g transform="rotate(-6 137 133)"><rect x="113.5" y="124" width="50" height="24" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="112" y="121" width="50" height="24" rx="2" style="fill:var(--n-event)"/><text class="t t-note" x="137" y="137.9" style="font-size:14px">Event</text></g></svg>`;
+// viewBox 320×150 passt in die Karte (max. 150 px hoch), Schrift bleibt dort ab 360 px ≥ 12 px.
+const VIEWBOX = '0 0 320 150';
+const LABEL =
+  'Skizze: Context Map einer Reisebuchung. Dein Buchungs-Service ruft Hotel per REST und Flug auf, Mietwagen meldet sich per Event zurück. Auf der Leitung zum Flug ein roter Blitz: Timeout?';
+const BODY = `<path class="sk sk-thin" d="M110 56Q160 24 212 22M203.9 18 212 22 204.3 26.6"/><path class="sk sk-thin" d="M110 76H145"/><path class="sk sk-thin" d="M173 75Q190 75 212 75M204.1 70.7 212 75 204.1 79.3"/><path style="fill:var(--ws-marker-red)" d="M163 58 150 78H159L154 95 170 72H161Z"/><text class="t t-sm t-red" x="166" y="110">Timeout?</text><path class="sk sk-thin sk-dash" d="M214 130Q120 148 72 111M75.6 119.2 72 111 80.9 112.4"/><text class="t t-sm t-marker" x="140" y="26">REST</text><g transform="rotate(-3 56 72)"><rect x="5.5" y="43" width="104" height="64" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="4" y="40" width="104" height="64" rx="2" style="fill:var(--n-actor)"/><text class="t t-note" x="56" y="69.3" style="font-size:18px">Buchung</text><text class="t t-sm t-note" x="56" y="90.9">dein Service</text></g><g transform="rotate(3 267 22)"><rect x="219.5" y="7" width="98" height="36" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="218" y="4" width="98" height="36" rx="2" style="fill:var(--mat-note, var(--n-paper))"/><rect x="218" y="4" width="98" height="6" rx="1" style="fill:var(--mat, var(--ws-marker))"/><text class="t t-note" x="267" y="29.6">Hotel</text></g><g transform="rotate(-2 267 75)"><rect x="219.5" y="60" width="98" height="36" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="218" y="57" width="98" height="36" rx="2" style="fill:var(--mat-note, var(--n-paper))"/><rect x="218" y="57" width="98" height="6" rx="1" style="fill:var(--mat, var(--ws-marker))"/><text class="t t-note" x="267" y="82.6">Flug</text></g><g transform="rotate(2 267 128)"><rect x="219.5" y="113" width="98" height="36" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="218" y="110" width="98" height="36" rx="2" style="fill:var(--mat-note, var(--n-paper))"/><rect x="218" y="110" width="98" height="6" rx="1" style="fill:var(--mat, var(--ws-marker))"/><text class="t t-note" x="267" y="135.6">Mietwagen</text></g><g transform="rotate(-6 137 133)"><rect x="113.5" y="124" width="50" height="24" rx="2" style="fill:rgba(0,0,0,.2)"/><rect x="112" y="121" width="50" height="24" rx="2" style="fill:var(--n-event)"/><text class="t t-note" x="137" y="137.9" style="font-size:14px">Event</text></g>`;
 ---
 
-{variant === 'hero' ? (
-  <figure class="ws-board ws-motif">
-    <Fragment set:html={SKETCH} />
-    <figcaption>Eine Reisebuchung, drei Partner und jede Menge Netzwerk.</figcaption>
-  </figure>
-) : (
-  <Fragment set:html={SKETCH} />
-)}
+<Sketch
+  viewBox={VIEWBOX}
+  body={BODY}
+  label={LABEL}
+  caption="Eine Reisebuchung, drei Partner und jede Menge Netzwerk."
+  variant={variant}
+/>

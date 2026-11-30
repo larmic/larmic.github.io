@@ -1,21 +1,21 @@
 // Werkstatt-Vorschau unter /redesign/ (docs/redesign.md): Smoke-Test und Barrierefreiheit aller Vorschau-Seiten.
-// Die Vorschau ist noindex, nicht in der Sitemap, von der Live-Seite nicht verlinkt, und ihre Links bleiben in /redesign/
-// (Ausnahmen: Hinweisbalken, Impressum, Datenschutz, Feed, externe Ziele). Fremde Domains werden nie geladen.
+// Die Vorschau ist noindex, nicht in der Sitemap, und ihre Links bleiben in /redesign/ (Ausnahmen: Hinweisbalken,
+// Impressum, Datenschutz, Feed, externe Ziele). Fremde Domains werden nie geladen. Dass die Live-Seite die Vorschau
+// nicht verlinkt, prüft npm run verify:dist für jede Seite.
+import { readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { livePath } from '../src/components/werkstatt/ws';
 
-const PATHS = [
-  '/redesign/',
-  '/redesign/workshops/',
-  '/redesign/workshops/event_storming/',
-  '/redesign/workshops/ddd_hexagonal_architecture_for_devs/',
-  '/redesign/workshops/microservices/',
-  '/redesign/videos/',
-  '/redesign/videos/testcontainers/',
-  '/redesign/blog/',
-  '/redesign/blog/erst-die-zaeune/',
-  '/redesign/blog/serie/mitwachsen/',
-];
+// Jede gebaute Vorschau-Seite (jede index.html unter dist/redesign/): Neue Seiten und Inhalte sind ohne Pflege dabei
+const pagesIn = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? pagesIn(join(dir, e.name)) : e.name === 'index.html' ? [dir] : [],
+  );
+const PATHS = pagesIn(join('dist', 'redesign'))
+  .map((dir) => `/${relative('dist', dir).split(sep).join('/')}/`)
+  .sort();
 const WORKSHOPS = PATHS.filter((p) => /^\/redesign\/workshops\/[^/]+\/$/.test(p));
 const NAV_HOME = ['/redesign/', '/redesign/workshops/', '/redesign/videos/'];
 // Der Blog wird überarbeitet: erreichbar, aber nicht in der Navigation und außerhalb des Blogs nirgends verlinkt
@@ -23,8 +23,6 @@ const isBlog = (path: string) => path.startsWith('/redesign/blog/');
 const MATERIAL_NAME = /(?<![\p{L}\p{N}])(Holz|Metall|Kristall|Gras)(?![\p{L}\p{N}])/u;
 const LIVE_TARGETS = ['/impressum/', '/datenschutz/', '/blog/rss.xml'];
 const MITWACHSEN = 'https://www.mitwachsen-spiele.de/';
-
-const livePath = (path: string) => path.replace(/^\/redesign(?=\/|$)/, '') || '/';
 
 function watchErrors(page: Page) {
   const errors: string[] = [];
@@ -109,6 +107,9 @@ for (const path of PATHS)
       await expect(exit.locator('.ws-sr')).toHaveCSS('position', 'absolute');
     }
 
+    // Jeder veröffentlichte Workshop hat ein eigenes Motiv, nicht die neutrale Ersatz-Tafel (Motif.astro)
+    await expect(page.locator('[data-motif="fallback"]')).toHaveCount(0);
+
     // Materialfarben stehen für Themen, ihre Namen sind kein sichtbarer Text
     expect((await page.locator('body').innerText()).match(MATERIAL_NAME)?.[0]).toBeUndefined();
 
@@ -135,6 +136,25 @@ test.describe('Vorschau ohne JavaScript', () => {
   });
 });
 
+// Ganze Karte klickbar (stretched link), aber je Karte nur ein fokussierbarer Link
+test('Vorschau: Klick aufs Motiv einer Workshop-Karte führt zur Detailseite', async ({ page }) => {
+  await page.goto('/redesign/workshops/');
+  const cards = page.locator('.ws-cards > .ws-card');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (const card of await cards.all()) {
+    const links = card.locator('a[href], button, [tabindex]:not([tabindex="-1"])');
+    await expect(links).toHaveCount(1);
+    await expect(links.first()).toHaveAttribute('href', /^\/redesign\/workshops\/[^/]+\/$/);
+  }
+  const href = await cards.first().locator('a').getAttribute('href');
+  // Echter Mausklick in die Mitte des Motivs: Dort liegt das ::after des Links (locator.click() sähe den Link „davor“)
+  const box = await cards.first().locator('.ws-card__art').boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect(page).toHaveURL(href!);
+  await expect(page.locator('h1')).toBeVisible();
+});
+
 test('Vorschau: Entwurf eines Workshops hat keine Seite', async ({ page }) => {
   const res = await page.goto('/redesign/workshops/ddd_for_non_devs/');
   expect(res?.status()).toBe(404);
@@ -147,11 +167,8 @@ test('Vorschau: Video-Player lädt nichts ohne Klick', async ({ page }) => {
   await expect(page.locator('main a[href="/datenschutz/"]').first()).toBeAttached();
 });
 
-test('Live-Seite verlinkt die Vorschau nicht, Sitemap kennt sie nicht', async ({ page, request }) => {
-  for (const path of ['/', '/blog/']) {
-    await page.goto(path);
-    await expect(page.locator('a[href^="/redesign"]')).toHaveCount(0);
-  }
+test('Vorschau: alle Seiten geprüft, Sitemap kennt sie nicht', async ({ request }) => {
+  expect(PATHS.length, 'dist/redesign/ fehlt: erst npm run build').toBeGreaterThan(10);
   expect(await (await request.get('/sitemap-0.xml')).text()).not.toContain('/redesign/');
 });
 

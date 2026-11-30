@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { externalResources, isForeign, redirectProblem, redirectTarget } from './dist';
+import { externalResources, isForeign, previewLinks, redirectProblem, redirectTarget } from './dist';
 
 describe('Externe Ressourcen', () => {
   it('erkennt fremde Hosts, auch protokollrelativ; eigene und relative Adressen sind erlaubt', () => {
@@ -61,5 +61,30 @@ describe('Weiterleitungen', () => {
     expect(redirectProblem('https://example.com/', 'https://example.com/', exists)).toMatch(
       /example\.com.*nicht freigegeben/,
     );
+  });
+});
+
+describe('Links auf die Vorschau', () => {
+  it('findet relative und absolute Links auf /redesign, auch mit www und in jedem Tag mit href', () => {
+    const html = `
+      <a href="/redesign/">a</a>
+      <a class="x" href='https://larmic.de/redesign/videos/'>b</a>
+      <a href=//www.larmic.de/redesign>c</a>
+      <link rel="alternate" href="/redesign?x=1">`;
+    expect(previewLinks(html)).toEqual([
+      '/redesign/',
+      'https://larmic.de/redesign/videos/',
+      '//www.larmic.de/redesign',
+      '/redesign?x=1',
+    ]);
+  });
+
+  it('lässt ähnliche Pfade, fremde Hosts und Text ohne Link durch', () => {
+    const html = `
+      <a href="/redesigned/">a</a>
+      <a href="/blog/redesign/">b</a>
+      <a href="https://example.com/redesign/">c</a>
+      <p>Die Vorschau liegt unter /redesign/.</p>`;
+    expect(previewLinks(html)).toEqual([]);
   });
 });

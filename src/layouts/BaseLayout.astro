@@ -9,7 +9,7 @@ import '@fontsource/nunito/latin-600.css';
 import '@fontsource/nunito/latin-800.css';
 import '../styles/global.css';
 import '../styles/sections.css';
-import { SITE } from '../data/site';
+import { ROLE, SITE } from '../data/site';
 import { ClientRouter } from 'astro:transitions';
 import { cubeDefs, textureCss } from '../lib/voxel/world';
 import { AVATAR } from '../data/avatar';
@@ -23,7 +23,7 @@ interface Props {
 }
 const { title, description = SITE.description, noindex = false, jsonLd, ogType = 'website' } = Astro.props;
 // Startseite: Name und Rolle statt nur der Domain
-const fullTitle = title ? `${title} – ${SITE.title}` : 'Lars Michaelis – Entwickler, Architekt, Speaker und Berater';
+const fullTitle = title ? `${title} – ${SITE.title}` : `Lars Michaelis – ${ROLE}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 

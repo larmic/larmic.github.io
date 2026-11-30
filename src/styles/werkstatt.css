@@ -1,6 +1,6 @@
 /* Werkstatt-Design der Vorschau unter /redesign/ (siehe docs/redesign.md).
-   Übernommen aus dem freigegebenen Entwurf (werkstatt-system.css, Abschnitte 1–25); nur von RedesignPage.astro
-   importiert. Die Live-Seite (Insel) nutzt tokens.css, global.css und sections.css und kennt diese Datei nicht.
+   Übernommen aus dem freigegebenen Entwurf (werkstatt-system.css, Abschnitte 1–25; liegt nicht im Repo, siehe
+   docs/redesign.md); nur von RedesignPage.astro importiert. Die Live-Seite (Insel) nutzt tokens.css, global.css und sections.css und kennt diese Datei nicht.
    Seitenspezifisches CSS gehört als scoped <style> in die Seite oder Komponente, nicht hierher. */
 
 /* =====================================================================
@@ -185,6 +185,7 @@
 .ws :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre) {
   margin: 0;
 }
+/* Listen ohne Marker: Außerhalb von <nav> tragen sie im Markup role="list", sonst sagt Safari/VoiceOver sie nicht als Liste an */
 .ws :where(ul, ol) {
   padding: 0;
   list-style: none;
@@ -479,18 +480,10 @@
     right: 3px;
   }
 }
-.ws .ws-nav a[aria-current],
-.ws[data-current='start'] .ws-nav [data-nav='start'],
-.ws[data-current='workshops'] .ws-nav [data-nav='workshops'],
-.ws[data-current='videos'] .ws-nav [data-nav='videos'],
-.ws[data-current='blog'] .ws-nav [data-nav='blog'] {
+.ws .ws-nav a[aria-current] {
   color: var(--ws-ink);
 }
-.ws .ws-nav a[aria-current]::after,
-.ws[data-current='start'] .ws-nav [data-nav='start']::after,
-.ws[data-current='workshops'] .ws-nav [data-nav='workshops']::after,
-.ws[data-current='videos'] .ws-nav [data-nav='videos']::after,
-.ws[data-current='blog'] .ws-nav [data-nav='blog']::after {
+.ws .ws-nav a[aria-current]::after {
   background: var(--ws-gold);
   box-shadow: 0 1px 0 var(--ws-gold-edge);
   height: 5px;
@@ -571,10 +564,8 @@
   font-weight: 800;
   letter-spacing: 0.02em;
 }
-.ws .ws-name mark {
-  color: inherit;
+.ws .ws-name .ws-hl {
   background: linear-gradient(var(--ws-hl) 0 0) 0 88% / 100% 0.3em no-repeat;
-  padding: 0 1px;
 }
 .ws .ws-actions {
   display: flex;
@@ -667,8 +658,7 @@
   background: var(--ws-tray);
   border-radius: 0 0 6px 6px;
 }
-.ws .ws-board figcaption,
-.ws .ws-board .ws-board__cap {
+.ws .ws-board figcaption {
   margin-top: 12px;
   font-size: 15px;
   color: var(--ws-muted);
@@ -791,9 +781,6 @@
   }
 }
 @container ws (min-width: 940px) {
-  .ws .ws-notes--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .ws .ws-notes--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -919,9 +906,6 @@
 .ws .ws-sketch .sk-dash {
   stroke-dasharray: 2 7;
 }
-.ws .ws-sketch .sk-red {
-  stroke: var(--ws-marker-red);
-}
 .ws .ws-sketch .sk-box {
   stroke: currentColor;
   stroke-width: 2.5;
@@ -935,26 +919,9 @@
 .ws .ws-sketch .f-wood {
   fill: var(--m-wood-note);
 }
-.ws .ws-sketch .f-metal {
-  fill: var(--m-metal-note);
-}
-.ws .ws-sketch .f-crystal {
-  fill: var(--m-crystal-note);
-}
-.ws .ws-sketch .f-grass {
-  fill: var(--m-grass-note);
-}
-.ws .ws-sketch .f-event {
+/* auch für die Icons im Kopf der Seiten (Workshops, Videos) */
+.ws .f-event {
   fill: var(--n-event);
-}
-.ws .ws-sketch .f-cmd {
-  fill: var(--n-cmd);
-}
-.ws .ws-sketch .f-actor {
-  fill: var(--n-actor);
-}
-.ws .ws-sketch .f-paper {
-  fill: var(--n-paper);
 }
 .ws .ws-sketch .t {
   fill: var(--ws-ink);
@@ -984,9 +951,6 @@
 }
 .ws .ws-motif {
   margin: 0;
-}
-.ws .ws-motif--sm .ws-sketch {
-  max-height: 150px;
 }
 
 /* ---------- 13. Faktenleiste ---------- */
@@ -1064,6 +1028,7 @@
   }
 }
 .ws .ws-card {
+  position: relative; /* Bezugsrahmen für das ::after des Kartenlinks, auch ohne :has() */
   display: flex;
   flex-direction: column;
   background: var(--ws-surface);
@@ -1105,6 +1070,39 @@
 .ws .ws-card__foot {
   margin-top: auto;
   padding-top: 8px;
+}
+/* Ganze Karte klickbar ohne zweiten Link: Das ::after des Details-Buttons deckt die Karte ab (stretched link).
+   Ein Tab-Stopp, ein Link für Screenreader; Fokusring und Hover gelten der ganzen Karte. */
+.ws .ws-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.ws .ws-card:has(.ws-card__link:focus-visible) {
+  outline: 3px solid var(--ws-marker);
+  outline-offset: 3px;
+}
+.ws .ws-card:has(.ws-card__link):hover {
+  border-color: var(--ws-marker);
+  border-top-color: var(--mat, var(--ws-marker));
+}
+.ws .ws-card:hover .ws-card__link.ws-btn--gold {
+  background: var(--ws-gold-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ws .ws-card:has(.ws-card__link) {
+    transition:
+      transform 0.15s ease-out,
+      border-color 0.15s;
+  }
+  .ws .ws-card:has(.ws-card__link):hover {
+    transform: translateY(-2px);
+  }
+  /* transform am Link machte ihn zum Bezugsrahmen des ::after: Klick aufs Motiv ginge beim Drücken ins Leere */
+  .ws .ws-card__link.ws-btn--gold:active {
+    transform: none;
+  }
 }
 
 /* ---------- 15. Ablauf / Flow ---------- */
@@ -1708,78 +1706,6 @@
   margin: 2em 0;
 }
 
-/* Code-Block mit Dateileiste */
-.ws .ws-code {
-  --shiki-foreground: var(--ws-code-text);
-  --shiki-background: var(--ws-code-bg);
-  --shiki-token-keyword: #ffb454;
-  --shiki-token-constant: #7fd1f5;
-  --shiki-token-string: #a5d86e;
-  --shiki-token-string-expression: #a5d86e;
-  --shiki-token-comment: #8b95a8;
-  --shiki-token-function: #9fe0c7;
-  --shiki-token-parameter: #e8ecf2;
-  --shiki-token-punctuation: #c9d1dd;
-  --shiki-token-link: #7fd1f5;
-  background: var(--ws-code-bg);
-  color: var(--ws-code-text);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: var(--ws-shadow);
-  max-width: 100%;
-}
-.ws .ws-code figcaption {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 8px 14px;
-  background: var(--ws-code-bar);
-  color: var(--ws-code-text);
-  font-family: var(--ws-mono);
-  font-size: 14px;
-  font-weight: 600;
-}
-.ws .ws-code figcaption::before {
-  content: '';
-  width: 10px;
-  height: 12px;
-  border: 2px solid var(--ws-code-muted);
-  border-radius: 2px;
-  flex: none;
-}
-.ws .ws-code pre {
-  margin: 0;
-  padding: 16px;
-  overflow-x: auto;
-  font-family: var(--ws-mono);
-  font-size: 15px;
-  line-height: 1.55;
-  tab-size: 2;
-  background: transparent !important;
-  hyphens: none;
-  overflow-wrap: normal;
-}
-.ws .ws-code pre:focus-visible {
-  outline-color: var(--ws-gold);
-  outline-offset: -3px;
-}
-.ws .ws-code .tk-k {
-  color: #ffb454;
-}
-.ws .ws-code .tk-c {
-  color: #7fd1f5;
-}
-.ws .ws-code .tk-s {
-  color: #a5d86e;
-}
-.ws .ws-code .tk-cm {
-  color: #8b95a8;
-}
-.ws .ws-code .tk-f {
-  color: #9fe0c7;
-}
-
 /* Zettel „Das Muster in einem Satz“ */
 .ws .ws-pattern {
   --r: 1deg;
@@ -1940,22 +1866,6 @@
   text-align: right;
 }
 
-/* Zwei-Klick-Kommentare */
-.ws .ws-consent h2 {
-  font-size: 20px;
-}
-.ws .ws-consent {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  background: var(--ws-surface);
-  border: 2px dashed var(--ws-line);
-  border-radius: var(--ws-radius);
-  padding: 18px 20px;
-  font-size: 16px;
-  max-width: var(--ws-measure);
-}
-
 /* ---------- 22. Kontakt / Anfrage ---------- */
 .ws .ws-contact {
   margin-top: 56px;
@@ -2112,6 +2022,7 @@
 }
 
 /* ---------- 24. Einfache Seiten (Impressum, Datenschutz, 404) ---------- */
+/* Vorgehalten für den Umzug von Impressum, Datenschutz und 404 (docs/redesign.md, Livegang); heute ohne Seite */
 .ws .ws-paper {
   background: var(--ws-surface);
   border: 1px solid var(--ws-line);
@@ -2144,8 +2055,7 @@
   .ws .ws-top .ws-nav,
   .ws .ws-foot,
   .ws .ws-skip,
-  .ws .ws-player,
-  .ws .ws-consent {
+  .ws .ws-player {
     display: none;
   }
   .ws .ws-note,
@@ -2162,6 +2072,8 @@ html,
 body {
   margin: 0;
 }
+/* html liegt außerhalb von .ws und kennt --ws-board nicht: Werte müssen --ws-board (Abschnitt 1/2) entsprechen,
+   ebenso die theme-color in RedesignPage.astro */
 html {
   background: #f7f8f5;
 }

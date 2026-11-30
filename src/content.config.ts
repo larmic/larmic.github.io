@@ -8,9 +8,12 @@ import { isDay } from './lib/blog/posts';
 
 const material = z.enum(MATERIAL_IDS);
 
+// Alle Sammlungen sind strikt (strictObject): Unbekannte Schlüssel brechen den Build ab, sonst fiele ein Tippfehler
+// still weg, und „drafts: true“ veröffentlichte einen Entwurf (Workshop, Post) samt Seite und Sitemap-Eintrag.
+
 const workshops = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/workshops' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string(),
     short: z.string(),
     teaser: z.string(),
@@ -32,7 +35,7 @@ const workshops = defineCollection({
 
 const videos = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/videos' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string(),
     short: z.string(),
     teaser: z.string(),
@@ -46,8 +49,7 @@ const videos = defineCollection({
 // Nur der reine Tag, wie YAML ihn liefert: „03.12.2026“ oder eine Uhrzeit ergäben still ein anderes Datum
 const day = z.date().refine(isDay, 'Datum als JJJJ-MM-TT schreiben, ohne Anführungszeichen und ohne Uhrzeit');
 
-// Blog: Unbekannte Schlüssel brechen den Build ab (strictObject), sonst veröffentlicht „drafts: true“ einen Entwurf.
-// Was ein einzelner Post erfüllen muss, steht hier. Was mehrere Posts betrifft (Teile lückenlos, Lesezeit,
+// Blog: Was ein einzelner Post erfüllen muss, steht hier. Was mehrere Posts betrifft (Teile lückenlos, Lesezeit,
 // Slugs), prüft der Lader src/data/blog.ts beim Build.
 const posts = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/posts' }),

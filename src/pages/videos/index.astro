@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
+import { loadVideos } from '../../data/content';
 import IslandPage from '../../layouts/IslandPage.astro';
 import VoxelIcon from '../../components/VoxelIcon.astro';
 import VideoCard from '../../components/VideoCard.astro';
 
-const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
+const videos = await loadVideos();
 ---
 
 <IslandPage

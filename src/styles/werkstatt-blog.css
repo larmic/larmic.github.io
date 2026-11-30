@@ -1,6 +1,6 @@
 /* Blog der Werkstatt-Vorschau (siehe docs/redesign.md): nur von den Seiten unter /redesign/blog/ importiert,
    wie blog.css auf der Live-Seite. Code-Blöcke kommen aus Shiki (Theme css-variables) und dem code-title-Transformer
-   (<figure class="code"><figcaption class="code-file">), nicht aus .ws-code: Darum hier dieselben Stile auf diese Klassen. */
+   (<figure class="code"><figcaption class="code-file">). Die Farben der Code-Tokens stehen nur hier. */
 
 .ws .astro-code {
   --astro-code-background: var(--ws-code-bg);

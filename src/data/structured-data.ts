@@ -1,11 +1,11 @@
 // Strukturierte Daten (schema.org als JSON-LD) für Suchmaschinen: wer Lars ist, welche Workshops es gibt und
 // was im Blog steht.
 // Ohne Mail und Adresse – die private Mail steht bewusst nicht im HTML.
-import { FOCUS, SITE, SOCIALS } from './site';
+import { FOCUS, NEUSTA_URL, ROLE, SITE, SOCIALS } from './site';
 
 const PERSON_ID = `${SITE.url}/#person`;
 
-const NEUSTA = { '@type': 'Organization', name: 'neusta GmbH', url: 'https://www.team-neusta.de/de' };
+const NEUSTA = { '@type': 'Organization', name: 'neusta GmbH', url: NEUSTA_URL };
 
 export function personLd() {
   return {
@@ -14,7 +14,7 @@ export function personLd() {
     '@id': PERSON_ID,
     name: 'Lars Michaelis',
     url: `${SITE.url}/`,
-    jobTitle: 'Entwickler, Architekt, Speaker und Berater',
+    jobTitle: ROLE,
     worksFor: NEUSTA,
     knowsAbout: FOCUS,
     sameAs: SOCIALS.map((s) => s.href),

@@ -1,7 +1,8 @@
 ---
 // Motiv eines Workshops je ID: handgemachte Skizze aus dem Entwurf, sonst eine neutrale Tafel (Fallback).
 // variant="card": Inhalt für .ws-card__art; variant="hero": Tafel (figure.ws-board) für den Kopf der Workshop-Seite.
-// Neuer Workshop mit eigenem Motiv: Komponente unter motifs/ anlegen und hier in MOTIFS eintragen.
+// Neuer Workshop mit eigenem Motiv: Komponente unter motifs/ anlegen (SVG-Skizzen über motifs/Sketch.astro) und hier
+// in MOTIFS eintragen. Auf der Karte ist jedes Motiv dekorativ (aria-hidden), in der Hero-Tafel trägt es einen Namen.
 import type { Material } from '../../data/materials';
 import DddHexagonal from './motifs/DddHexagonal.astro';
 import DddNonDevs from './motifs/DddNonDevs.astro';

@@ -1,0 +1,15 @@
+---
+// Fortschritt einer Serie: ein Kästchen je geplantem Teil, gefüllt, wenn veröffentlicht. Name über aria-label.
+interface Props {
+  parts: number; // geplante Teile
+  done: number; // veröffentlichte Teile
+  class?: string;
+}
+const { parts, done, class: cls } = Astro.props;
+---
+
+<div class:list={['ws-progress', cls]} role="img" aria-label={`${done} von ${parts} Teilen veröffentlicht`}>
+  {Array.from({ length: parts }, (_, i) => (
+    <i class:list={[i < done && 'is-done']} />
+  ))}
+</div>

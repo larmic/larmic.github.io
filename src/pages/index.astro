@@ -3,7 +3,7 @@ import IslandPage from '../layouts/IslandPage.astro';
 import VoxelIcon from '../components/VoxelIcon.astro';
 import Kit from '../components/Kit.astro';
 import MailLink from '../components/MailLink.astro';
-import { FOCUS, KITS } from '../data/site';
+import { FOCUS, KITS, NEUSTA_URL } from '../data/site';
 import { personLd } from '../data/structured-data';
 ---
 
@@ -26,8 +26,7 @@ import { personLd } from '../data/structured-data';
     <div class="about-text">
       <p>
         Ich baue Software von der Datenbank bis zum Button – und bringe sie sicher in Produktion. Fullstack also, mit
-        einer ordentlichen Portion DevSecOps. Seit über 20 Jahren bei{' '}
-        <a href="https://www.team-neusta.de/de">team neusta</a>.
+        einer ordentlichen Portion DevSecOps. Seit über 20 Jahren bei <a href={NEUSTA_URL}>team neusta</a>.
       </p>
       <p>
         Am liebsten entwerfe ich Architekturen mit fachlichem Kern: Domain-Driven Design, hexagonale Architektur,

@@ -8,10 +8,13 @@ interface Props {
   tags: TagId[];
 }
 const { tags } = Astro.props;
-const materialOf = (tag: TagId): Material | undefined => (TAGS[tag] as { material?: Material }).material;
+const materialOf = (tag: TagId): Material | undefined => {
+  const t: { material?: Material } = TAGS[tag];
+  return t.material;
+};
 ---
 
-<ul class="ws-tags">
+<ul role="list" class="ws-tags">
   {tags.map((tag) => {
     const m = materialOf(tag);
     return <li class:list={['ws-topic', m && matClass(m)]}>{tag}</li>;

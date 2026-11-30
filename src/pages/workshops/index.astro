@@ -1,13 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
+import { loadWorkshops } from '../../data/content';
 import IslandPage from '../../layouts/IslandPage.astro';
 import VoxelIcon from '../../components/VoxelIcon.astro';
 import WorkshopCard from '../../components/WorkshopCard.astro';
 import WorkshopProvider from '../../components/WorkshopProvider.astro';
 
-const workshops = (await getCollection('workshops', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const workshops = await loadWorkshops();
 ---
 
 <IslandPage

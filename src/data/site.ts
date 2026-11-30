@@ -1,10 +1,15 @@
 import type { Material } from './materials';
 
 // Zentrale Seitendaten. Texte der Startseite stehen direkt in den Komponenten unter src/components/.
+
+/** Rolle unter dem Namen: Seitentitel, Kopf, Fuß, JSON-LD */
+export const ROLE = 'Entwickler, Architekt, Speaker und Berater';
+/** Arbeitgeber und Vertragspartner für Workshops und Beratung */
+export const NEUSTA_URL = 'https://www.team-neusta.de/de';
+
 export const SITE = {
   title: 'larmic.de',
-  description:
-    'Lars Michaelis – Entwickler, Architekt, Speaker und Berater. Workshops zu Domain-Driven Design, Event Storming und Microservices, KI mit Leitplanken.',
+  description: `Lars Michaelis – ${ROLE}. Workshops zu Domain-Driven Design, Event Storming und Microservices, KI mit Leitplanken.`,
   url: 'https://larmic.de',
   mail: 'mail@larmic.de', // privat, nur per JavaScript als Link (MailLink.astro)
   workshopMail: 'l.michaelis@neusta.de', // Workshops und Beratung laufen über team neusta; wie `mail` nur per MailLink
@@ -13,6 +18,7 @@ export const SITE = {
 // Das Kinderspiel hat eigene Seiten (Organisation mitwachsen-spiele); die Insel führt zur Homepage dort
 export const MITWACHSEN = {
   home: 'https://www.mitwachsen-spiele.de/',
+  domain: 'mitwachsen-spiele.de', // als sr-only-Text an der Pilz-Tür
   privacy: 'https://www.mitwachsen-spiele.de/datenschutz/',
 };
 
@@ -32,7 +38,22 @@ export const BUBBLES = {
   tree: 'Schöne Aussicht!', // Easter Egg: oben im Baum
 };
 
-export const FOCUS = ['Domain-Driven Design', 'Hexagonale Architektur', 'Event Storming', 'Microservices', 'DevSecOps'];
+export const FOCUS = [
+  'Domain-Driven Design',
+  'Hexagonale Architektur',
+  'Event Storming',
+  'Microservices',
+  'DevSecOps',
+] as const;
+
+/** Farbe jedes Schwerpunkts (Materialfarben stehen für Themen); ein neuer Schwerpunkt ohne Eintrag bricht den Typcheck */
+export const FOCUS_MATERIAL: Record<(typeof FOCUS)[number], Material> = {
+  'Domain-Driven Design': 'hw',
+  'Hexagonale Architektur': 'hw',
+  'Event Storming': 'ki',
+  Microservices: 'ops',
+  DevSecOps: 'ops',
+};
 
 export type Kit = {
   id: Exclude<Material, 'gr'>; // Material der Kiste: Block und Farbe kommen aus MATERIALS

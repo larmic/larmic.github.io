@@ -2,6 +2,8 @@
 // Jeder interne Link der Vorschau entsteht über preview(), nie als Literal.
 import type { Material } from '../../data/materials';
 
+/** Bereich einer Seite: markiert den Punkt in der Navigation. 'blog' hat dort heute keinen Punkt (wird überarbeitet)
+ *  und hält nur fest, wohin die Seite gehört. */
 export type Section = 'start' | 'workshops' | 'videos' | 'blog';
 
 export const PREFIX = '/redesign';
@@ -27,3 +29,6 @@ const TOPIC = {
 } as const satisfies Record<Material, string>;
 
 export const topicOf = (m: Material): string => TOPIC[m];
+
+/** Play-Symbol in Pixeln (viewBox 0 0 16 16): Video-Karten und Abspielknopf */
+export const PLAY_PATH = 'M4 2H6V3H8V4H10V5H12V6H14V10H12V11H10V12H8V13H6V14H4Z';

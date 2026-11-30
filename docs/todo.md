@@ -48,12 +48,12 @@ Stand nach dem vollständigen Review (Inhalt und Code) vom November 2026. Erledi
     - `/tags/`, `/categories/` leiten auf die Startseite um
     - `/sitemap.xml` ist ein Sitemap-Index, der auf die neue Sitemap zeigt
     - RSS (`/index.xml`, `/videos/index.xml`, `/workshops/index.xml`) entfällt bewusst; der Blog hat seinen eigenen Feed unter `/blog/rss.xml`
-  - [ ] Branch-Schutz für `main` (Settings → Branches → Add rule): „Require a pull request before merging“ und „Require status checks to pass“ mit „Guard-Gates und Build“.
+  - [ ] Branch-Schutz für `main` (Settings → Branches → Add rule): „Require a pull request before merging“ und „Require status checks to pass“ mit „Guard-Gates und Build“. Offen, ob gewollt: Änderungen gehen heute direkt auf `main`, die Pipeline prüft sie vor dem Deploy.
   - [x] Pages-Einstellungen prüfen: Custom domain `larmic.de` steht weiter drin, „Enforce HTTPS“ an. Seite mit CSS und Insel ausgeliefert?
   - [x] Stichprobe der alten Adressen nach dem Deploy (`/about/`, `/#workshops`, `/workshops/#workshop-…`, `/videos/#video-…`).
   - [ ] Search Console: `https://larmic.de/sitemap-index.xml` einreichen, alte `sitemap.xml` entfernen.
-  - [ ] Branches `relaunch` und `gh-pages` auf GitHub löschen (`gh-pages` wird nicht mehr gebraucht), danach lokal `relaunch`.
-  - [ ] Branch `nachbesserungen` pushen und per Pull Request mergen – gleich der erste Test für den Branch-Schutz.
+  - [x] Branches `relaunch` und `gh-pages` auf GitHub löschen (`gh-pages` wird nicht mehr gebraucht), danach lokal `relaunch`.
+  - [x] Branch `nachbesserungen` pushen und mergen (auf GitHub gibt es nur noch `main`).
   - [ ] Auf dem Mac: `git pull` und `npm install`, damit der Pre-Commit-Hook aktiv ist.
 - [x] **Mobiles Design geprüft**, auch sehr schmale und sehr breite Bildschirme.
   - [x] Etiketten der Kisten liefen auf Handys über (z. B. „Testcontainers“ ca. 119 px in einer 74-px-Spalte bei 375 px Breite): Kisten jetzt zu zweit nebeneinander, Etiketten mit Silbentrennung.
@@ -65,7 +65,7 @@ Stand nach dem vollständigen Review (Inhalt und Code) vom November 2026. Erledi
 
 ### Guard-Gates sichtbar machen (Glaubwürdigkeit)
 
-Die Seite wirbt mit Spec-Driven, Guard-Gates, ArchUnit und BDD. Beim Review war `astro check` das einzige Gate; inzwischen sind es sieben (siehe README, Abschnitt „Guard-Gates“):
+Die Seite wirbt mit Spec-Driven, Guard-Gates, ArchUnit und BDD. Beim Review war `astro check` das einzige Gate; welche es heute gibt, steht im README (Abschnitt „Guard-Gates“):
 
 - [x] **Vitest** mit Tests für den Voxel-Generator: `headView`, `gridSvg` (Pixel-Abdeckung aller Texturen), `buildWorld` (Determinismus, Baum-Wege, Nachbarschaft der Schritte, keine Überlappung, Slot-Grenze). Läuft als Gate in der Pipeline.
 - [x] **Zustandsmaschine der Figur** als reines Modul `src/scripts/island-state.ts` mit Tests (Brückenbau, Rückweg bis zur Abzweigung, gemeinsame Brücken, Zielwechsel, Blog-Sturz, Baum, alle Kombinationen von Ruheblock und Ziel).
@@ -134,6 +134,8 @@ Die Seite wirbt mit Spec-Driven, Guard-Gates, ArchUnit und BDD. Beim Review war 
 - [x] Sitemap ohne `lastmod`, bewusst: Ein Build-Datum für alle Seiten wäre falsch, echte Daten aus git brauchen die volle Historie im CI. Suchmaschinen werten `lastmod` nur aus, wenn es stimmt.
 
 ## Später
+
+- [ ] **Werkstatt-Vorschau entscheiden** (`/redesign/`, `docs/redesign.md`): zur Hauptseite machen oder entfernen.
 
 - [ ] Content-Security-Policy (Astro bringt sie mit, passt zu DevSecOps).
 - [ ] Druckansicht ohne Himmel und Insel.

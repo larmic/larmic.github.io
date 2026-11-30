@@ -3,6 +3,7 @@
 // Verlinkt werden nur veröffentlichte Teile; geplante Teile erscheinen nur als leere Kästchen.
 import type { SeriesView } from '../../../data/blog';
 import { preview } from '../ws';
+import Progress from './Progress.astro';
 
 interface Props {
   series: SeriesView;
@@ -20,11 +21,7 @@ const latest = posts.at(-1);
   </p>
   <h2 id="serie-titel">{entry.data.title}</h2>
   <p>{entry.data.teaser}</p>
-  <div class="ws-progress" role="img" aria-label={`${posts.length} von ${parts} Teilen veröffentlicht`}>
-    {Array.from({ length: parts }, (_, i) => (
-      <i class:list={[i < posts.length && 'is-done']} />
-    ))}
-  </div>
+  <Progress parts={parts} done={posts.length} />
   <div class="ws-actions">
     {first && latest && first.id !== latest.id ? (
       <>

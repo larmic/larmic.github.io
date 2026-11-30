@@ -6,7 +6,7 @@ Auf jeder Seite schwebt oben eine Voxel-Insel: Sie ist die einzige Navigation. D
 
 ## Schnellstart
 
-Voraussetzung ist Node.js in der Version aus `.nvmrc` (24), zum Beispiel über Homebrew:
+Voraussetzung ist Node.js in der Version aus `.nvmrc`, zum Beispiel über Homebrew:
 
 ```bash
 brew install node
@@ -20,13 +20,13 @@ Die Seite läuft dann unter http://localhost:4321 und lädt Änderungen sofort n
 | --- | --- |
 | `npm run dev` | Entwicklungsserver mit Live-Reload |
 | `npm run check` | Prüft Typen und Inhalts-Schemas. Läuft auch in der Pipeline als Guard-Gate |
-| `npm test` | Unit-Tests (Vitest) für Voxel-Generator, Blog-Logik und Insel, mit Mindest-Abdeckung der reinen Module (Schwellen in `vitest.config.ts`). Ebenfalls Guard-Gate |
+| `npm test` | Unit-Tests (Vitest) für Voxel-Generator, Blog-Logik und Insel, dazu die Bilder in `src/assets` (WebP, höchstens 1600 px und 300 KB, ohne EXIF), mit Mindest-Abdeckung der reinen Module (Schwellen in `vitest.config.ts`). Ebenfalls Guard-Gate |
 | `npm run lint` | ESLint für TypeScript und Astro. Guard-Gate |
 | `npm run format` / `format:check` | Prettier formatiert bzw. prüft den Code. `format:check` ist Guard-Gate |
 | `npm run arch` | Architekturregeln (dependency-cruiser, `.dependency-cruiser.cjs`): Schichten `lib` → `data` → Oberfläche, Browser-Code ohne Build-Code. Guard-Gate |
 | `npm run build` | Erzeugt die fertige Seite in `dist/` |
-| `npm run verify` | Prüft die fertige Seite in `dist/`: gültiges HTML (html-validate), keine toten internen Links und Sprungmarken (linkinator), das Bundle-Gate (jede Seite höchstens 32 KB JavaScript, nirgends Three.js oder Spielcode) und das Seiten-Gate (keine externen Ressourcen ohne Klick, alte Adressen leiten weiter). Guard-Gate nach dem Build |
-| `npm run test:e2e` | Smoke-Test im Browser (Playwright, `e2e/`): Startseite und Insel samt Pilz-Ausgang, Detailseiten, Blog samt Feed, alte Adressen, ohne Fehler in der Konsole, dazu Barrierefreiheit jeder Seite nach WCAG 2.2 AA (axe-core). Guard-Gate nach dem Build; einmalig `npx playwright install chromium` |
+| `npm run verify` | Prüft die fertige Seite in `dist/`: gültiges HTML (html-validate), keine toten internen Links und Sprungmarken (linkinator), das Bundle-Gate (jede Seite höchstens 32 KB JavaScript, nirgends Three.js oder Spielcode) und das Seiten-Gate (keine externen Ressourcen ohne Klick, alte Adressen und alte Bild-Adressen bleiben, kein Link der Live-Seite auf die Vorschau). Ein zweiter linkinator-Lauf prüft die Vorschau unter `/redesign/`. Guard-Gate nach dem Build |
+| `npm run test:e2e` | Smoke-Test im Browser (Playwright, `e2e/`): Startseite und Insel samt Pilz-Ausgang, Detailseiten, Blog samt Feed, alte Adressen, ohne Fehler in der Konsole, dazu Barrierefreiheit jeder Seite nach WCAG 2.2 AA (axe-core); `e2e/redesign.spec.ts` prüft jede gebaute Seite der Vorschau. Guard-Gate nach dem Build; einmalig `npx playwright install chromium` |
 | `npm run preview` | Zeigt den gebauten Stand aus `dist/` lokal an |
 | `npm run gates` | Alle Guard-Gates in der Reihenfolge der Pipeline, inklusive Build |
 
@@ -36,15 +36,18 @@ Die Seite läuft dann unter http://localhost:4321 und lädt Änderungen sofort n
 src/
   pages/              / (Über mich), /workshops/, /workshops/<id>/, /videos/, /videos/<id>/,
                       /blog/, /blog/<slug>/, /blog/serie/<id>/, /blog/rss.xml,
-                      /impressum/, /datenschutz/, 404, dazu favicon.svg und og.png (beim Build erzeugt)
-  layouts/            BaseLayout (Kopfdaten), IslandPage (Seiten mit Insel), PlainPage (Seiten ohne Insel)
+                      /impressum/, /datenschutz/, 404, dazu favicon.svg, favicon.ico, Icons, og.png, sitemap.xml
+                      und die alten Bild-Adressen /workshop/<name>.png (beim Build erzeugt)
+  pages/redesign/     Vorschau des Werkstatt-Designs (noindex, nicht verlinkt), siehe docs/redesign.md
+  layouts/            BaseLayout (Kopfdaten), IslandPage (Seiten mit Insel), PlainPage (Seiten ohne Insel),
+                      RedesignPage (Vorschau)
   content/
     workshops/        Workshops als Markdown
     videos/           Videos als Markdown (mit YouTube-ID)
     posts/            Blogposts als Markdown, Dateiname = Adresse
     series/           Blog-Serien, der Text ist das Vorwort
   content.config.ts   Schemas der Inhalte
-  components/         Astro-Komponenten (Insel, Werkzeugkisten, Karten …)
+  components/         Astro-Komponenten (Insel, Werkzeugkisten, Karten …), werkstatt/ für die Vorschau
   scripts/            island-state.ts – Zustandsmaschine der Figur (rein, getestet),
                       larmic-island.ts – Web Component der Insel (DOM, Takt, Kopfblick)
   lib/voxel/          Voxel-Generator (generisch): Blöcke, Szenen-Engine, Figur und Kopf als SVG
@@ -55,15 +58,19 @@ src/
     materials.ts      Materialien (Holz, Metall, Kristall, Gras): Block und Farben je Thema
     island-layout.ts  die konkrete Insel: Wege, Kisten-Plätze, Baum (rein, getestet)
     island.ts         lädt Workshops, Videos und Blog-Serien und baut daraus die Insel
+    content.ts        lädt Workshops (ohne Entwürfe) und Videos, sortiert: einziger Zugang
     avatar.ts         Aussehen der Figur
     blog.ts           lädt Posts und Serien: einziger Zugang, filtert Entwürfe, ruft die Guards
     blog-taxonomy.ts  Spuren (Eltern, Techniker, beide) und die geschlossene Liste der Themen
     structured-data.ts  schema.org-Daten (Person, Workshops als Course, Blogposts) für Suchmaschinen
-  styles/             tokens.css (Design-Tokens), global.css, sections.css, blog.css (nur Blog-Seiten)
+  styles/             tokens.css (Design-Tokens), global.css, sections.css, blog.css (nur Blog-Seiten),
+                      werkstatt.css und werkstatt-blog.css (nur Vorschau)
 public/               robots.txt
-src/assets/workshops/ Workshop-Fotos (beim Build in passenden Größen ausgeliefert)
+src/assets/workshops/ Workshop-Fotos als WebP (beim Build in passenden Größen ausgeliefert)
+e2e/                  Browser-Tests: smoke, a11y, redesign (Vorschau)
 docs/design-system.md Farben, Materialien, Typografie, Interaktionen
 docs/specs/insel.md   Spec der Figur auf der Insel (Regeln, Invarianten, Tests)
+docs/redesign.md      Werkstatt-Vorschau unter /redesign/: Regeln, Gates, Abbau oder Umzug
 docs/todo.md          Offene Punkte (Livegang-Checkliste, Review-Ergebnisse)
 ```
 
@@ -151,8 +158,8 @@ Auf der Seite steht „KI mit Leitplanken“ – hier sind sie. Jeder Commit lä
 | Typen und Inhalte | TypeScript strikt, auch jeder Zugriff per Index (`noUncheckedIndexedAccess`), Markdown-Inhalte gegen ihr Schema (im Blog: Spur Pflicht, Themen aus geschlossener Liste) | astro check |
 | Unit-Tests | Zustandsmaschine der Figur (Spec: [docs/specs/insel.md](docs/specs/insel.md)), Geometrie der Insel, Kopf, Pixel-Raster, Blog-Guards (jeder fällt in einem Test einmal), Lesezeit, RSS, Bundle- und Seiten-Gate; die Abdeckung der reinen Module darf nicht sinken | Vitest, v8-Coverage |
 | Build | die Seite entsteht; die Blog-Guards über alle Posts brechen hier ab (Lesezeit über 6 Minuten, Lücke oder Dublette in einer Serie, fehlendes Muster, reservierter Dateiname) | astro build |
-| Fertige Seite | gültiges HTML, keine toten internen Links und Sprungmarken, jede Seite im JavaScript-Budget und nirgends Three.js, keine externen Ressourcen ohne Klick, alte Adressen leiten weiter (fremde Ziele nur auf freigegebene Domains) | html-validate, linkinator, Bundle-Gate, Seiten-Gate |
-| Im Browser | Insel und Seitenwechsel, Blog und Serien-Kiste als Links (auch ohne JavaScript und per Tastatur), Pilz-Ausgang als Link im selben Tab, Zurück aus dem Cache, Detailseiten, Blog (Feed, Post ohne JavaScript lesbar), alte Adressen führen weiter, keine Fehler in der Konsole; Barrierefreiheit jeder Seite nach WCAG 2.2 AA | Playwright, axe-core |
+| Fertige Seite | gültiges HTML (Fotos mit Alt-Text), keine toten internen Links und Sprungmarken (auch in der Vorschau unter `/redesign/`), jede Seite im JavaScript-Budget und nirgends Three.js, keine externen Ressourcen ohne Klick, alte Adressen leiten weiter (fremde Ziele nur auf freigegebene Domains), die Live-Seite verlinkt die Vorschau nicht | html-validate, linkinator, Bundle-Gate, Seiten-Gate |
+| Im Browser | Insel und Seitenwechsel, Blog und Serien-Kiste als Links (auch ohne JavaScript und per Tastatur), Pilz-Ausgang als Link im selben Tab, Zurück aus dem Cache, Detailseiten, Blog (Feed, Post ohne JavaScript lesbar), alte Adressen führen weiter, keine Fehler in der Konsole; Barrierefreiheit jeder Seite nach WCAG 2.2 AA; auch jede Seite der Vorschau unter `/redesign/` (noindex, Linkziele, Pilz-Tür, eigenes Motiv je Workshop) | Playwright, axe-core |
 
 Lokal laufen alle zusammen mit `npm run gates`. Zusätzlich prüft ein Git-Hook (`.githooks/pre-commit`) vor jedem Commit die schnellen Gates – Formatierung, Lint, Architektur, Unit-Tests – in wenigen Sekunden. `npm install` aktiviert ihn automatisch; im Notfall überspringt `git commit --no-verify` ihn. Dass die Gates wirklich etwas fangen, ist geprüft: absichtlich eingebaute Fehler (überlappende Kisten, übersprungene Felder, verbotene Imports, tote Links, kaputtes HTML) lassen sie scheitern.
 
@@ -163,7 +170,7 @@ Die Pipeline `.github/workflows/deploy.yml` läuft bei jedem Pull Request (auch 
 1. **Guard-Gates und Build** – nur mit Leserechten: installiert die Abhängigkeiten (`npm ci`), durchläuft die Guard-Gates (Formatierung, Lint, Architektur, Typen und Inhalte, Unit-Tests), baut die Seite und prüft das Ergebnis (`npm run verify`) und im Browser (`npm run test:e2e`).
 2. **Deploy auf GitHub Pages** – nur auf `main`, erst wenn Job 1 grün ist: veröffentlicht die fertige Seite mit `actions/deploy-pages`. Er braucht nur die Rechte `pages: write` und `id-token: write`, keine Schreibrechte aufs Repo, und installiert und baut nichts.
 
-So laufen die Install-Skripte neuer Paketversionen nie mit einem Schreib-Token. Für einen Branch ohne Pull Request läuft die Pipeline nicht – Änderungen kommen per Pull Request nach `main`.
+So laufen die Install-Skripte neuer Paketversionen nie mit einem Schreib-Token. Für einen Branch ohne Pull Request läuft die Pipeline nicht; Pushes auf `main` durchlaufen sie vollständig, bevor etwas live geht.
 
 In den GitHub-Pages-Einstellungen ist die Quelle „GitHub Actions“; es gibt keinen Branch `gh-pages` mehr. Die Domain `larmic.de` steht dort ebenfalls (Custom domain), eine `CNAME`-Datei braucht es dafür nicht, und Jekyll läuft bei diesem Weg nicht, also auch kein `.nojekyll`. Alle Actions sind auf Commit-SHAs gepinnt.
 

@@ -1,5 +1,6 @@
 ---
 // Karte eines Workshops in der Vorschau (Entwurf „workshops“): Motiv, Thema, Eckdaten, Zielgruppe, Details.
+// Die ganze Karte führt zur Detailseite: Der Details-Button ist der einzige Link, sein ::after deckt die Karte ab.
 import type { CollectionEntry } from 'astro:content';
 import Motif from '../Motif.astro';
 import { matClass, preview, topicOf } from '../ws';
@@ -20,14 +21,14 @@ const facts = [d.duration, d.level, d.format, `max. ${d.groupSize} Personen`];
     <p class="ws-kicker">{topicOf(d.material)}</p>
     <h3>{d.short}</h3>
     <p>{d.teaser}</p>
-    <ul class="facts" aria-label="Eckdaten">
+    <ul role="list" class="facts" aria-label="Eckdaten">
       {facts.map((f) => (
         <li>{f}</li>
       ))}
     </ul>
     <p class="ws-card__meta">Für {d.audience}</p>
     <div class="ws-card__foot">
-      <a class="ws-btn ws-btn--gold ws-btn--sm" href={preview(`/workshops/${entry.id}/`)}>
+      <a class="ws-btn ws-btn--gold ws-btn--sm ws-card__link" href={preview(`/workshops/${entry.id}/`)}>
         Details zum Workshop<span class="ws-sr">: {d.short}</span>
       </a>
     </div>

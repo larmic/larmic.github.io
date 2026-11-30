@@ -1,0 +1,26 @@
+---
+// Hülle der SVG-Skizzen (Filzstift-Klassen aus werkstatt.css, 12. Skizzen): einmal für alle Motive.
+// variant="hero": Tafel (figure.ws-board) mit Bildunterschrift, das SVG trägt seinen Namen über aria-label.
+// variant="card": nur das SVG, dekorativ (aria-hidden): Die Karte nennt Titel und Thema, ihr Link führt zur Seite.
+interface Props {
+  viewBox: string;
+  body: string; // Inhalt des SVG (Pfade, Zettel, Text), ohne das <svg>-Element
+  label: string; // Beschreibung der Skizze für Screenreader, nur in der Hero-Tafel
+  caption: string;
+  variant?: 'card' | 'hero';
+}
+const { viewBox, body, label, caption, variant = 'card' } = Astro.props;
+---
+
+{variant === 'hero' ? (
+  <figure class="ws-board ws-motif">
+    <svg class="ws-sketch" viewBox={viewBox} role="img" aria-label={label}>
+      <Fragment set:html={body} />
+    </svg>
+    <figcaption>{caption}</figcaption>
+  </figure>
+) : (
+  <svg class="ws-sketch" viewBox={viewBox} aria-hidden="true" focusable="false">
+    <Fragment set:html={body} />
+  </svg>
+)}

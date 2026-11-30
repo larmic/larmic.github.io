@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { loadWorkshops } from '../../data/content';
 import IslandPage from '../../layouts/IslandPage.astro';
 import VoxelIcon from '../../components/VoxelIcon.astro';
 import WorkshopFacts from '../../components/WorkshopFacts.astro';
@@ -8,7 +9,7 @@ import { MATERIALS } from '../../data/materials';
 import { courseLd } from '../../data/structured-data';
 
 export async function getStaticPaths() {
-  const workshops = await getCollection('workshops', ({ data }) => !data.draft);
+  const workshops = await loadWorkshops();
   return workshops.map((w) => ({ params: { id: w.id }, props: { w } }));
 }
 const { w } = Astro.props;

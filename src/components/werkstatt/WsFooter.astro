@@ -1,7 +1,7 @@
 ---
 // Fuß der Vorschau. Die Pilz-Tür (hier groß, kompakt auch im Kopf: WsHeader) führt zum Kinderspiel, mit denselben
 // Regeln wie der Pilz-Block der Insel: normaler Link im selben Tab, kein target/rel/aria-label, ↗ aria-hidden, Domain als sr-only.
-import { MITWACHSEN, SOCIALS } from '../../data/site';
+import { MITWACHSEN, ROLE, SOCIALS } from '../../data/site';
 import Mushroom from './Mushroom.astro';
 import VoxelHead from './VoxelHead.astro';
 import WsMailLink from './WsMailLink.astro';
@@ -15,7 +15,7 @@ const year = new Date().getFullYear();
       <p>
         <strong>larmic.de</strong>
         <br />
-        Lars Michaelis · Entwickler, Architekt, Speaker und Berater
+        Lars Michaelis · {ROLE}
       </p>
     </div>
     <nav aria-label="Profile">
@@ -31,7 +31,7 @@ const year = new Date().getFullYear();
       <Mushroom />
       <span>
         <small>Ausgang zum Kinderspiel</small>Mitwachsen <span aria-hidden="true">↗</span>
-        <span class="ws-sr">– eigene Seite: mitwachsen-spiele.de</span>
+        <span class="ws-sr">– eigene Seite: {MITWACHSEN.domain}</span>
       </span>
     </a>
   </div>

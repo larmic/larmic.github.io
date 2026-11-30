@@ -2,7 +2,8 @@
 // Vorschau: Seite eines Workshops (Entwürfe „ws-event_storming“, „ws-ddd_hex“, „ws-microservices“), Gegenstück /workshops/<id>/.
 // Quelle ist das Markdown des Workshops: Text, Listen und Fotos kommen aus <Content />, handgemacht ist nur das Motiv.
 // Listen im Markdown erscheinen als Zettel, Fakten bleiben gerade (Regel aus dem Entwurf).
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { loadWorkshops } from '../../../data/content';
 import RedesignPage from '../../../layouts/RedesignPage.astro';
 import Crumbs from '../../../components/werkstatt/Crumbs.astro';
 import Motif from '../../../components/werkstatt/Motif.astro';
@@ -14,7 +15,7 @@ import { matClass, preview } from '../../../components/werkstatt/ws';
 import { SITE } from '../../../data/site';
 
 export async function getStaticPaths() {
-  const workshops = await getCollection('workshops', ({ data }) => !data.draft);
+  const workshops = await loadWorkshops();
   return workshops.map((w) => ({ params: { id: w.id }, props: { w } }));
 }
 const { w } = Astro.props;
@@ -70,7 +71,7 @@ const subject = `Workshop: ${d.short}`;
     <div class="ws-wrap">
       <div class="ws-prose md">
         <h2 id="worum-h">Worum es geht</h2>
-        <PreviewLinks>
+        <PreviewLinks noteLists photos>
           <Content />
         </PreviewLinks>
         {d.link && (
@@ -110,33 +111,62 @@ const subject = `Workshop: ${d.short}`;
   .ws-prose.md > :global(p:has(> img)) {
     max-width: 100%;
   }
+  /* Rundung und Schatten kommen aus werkstatt.css (27. Gerendertes Markdown) */
   .ws-prose.md > :global(p > img) {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: var(--ws-radius);
-    box-shadow: var(--ws-shadow);
   }
-  /* Breit: das Foto steht neben dem Einstieg wie im Entwurf, alles danach läuft wieder über die ganze Breite */
+  /* Ein Foto (allein im Absatz): breit steht es neben dem Einstieg wie im Entwurf, alles danach läuft wieder über die ganze Breite */
   @container ws (min-width: 880px) {
-    .ws-prose.md:has(> p > img) {
+    .ws-prose.md:has(> p > img:only-child) {
       display: grid;
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
       column-gap: 40px;
       align-items: start;
     }
-    .ws-prose.md:has(> p > img) > :global(*) {
+    .ws-prose.md:has(> p > img:only-child) > :global(*) {
       grid-column: 1 / -1;
     }
-    .ws-prose.md > :global(:has(~ p > img)) {
+    .ws-prose.md > :global(:has(~ p > img:only-child)) {
       grid-column: 1;
     }
-    .ws-prose.md > :global(p:has(> img)) {
+    .ws-prose.md > :global(p:has(> img:only-child)) {
       grid-column: 2;
       /* über alle Zeilen des Einstiegs; leere Zeilen haben keine Höhe, weil der Abstand per margin entsteht */
       grid-row: 1 / span 40;
       margin-top: 2.4em;
     }
+  }
+  /* Mehrere Fotos (Zeile für Zeile im selben Absatz): Fotos an der Wand, alle sichtbar, kein Wechsel.
+     Leicht gedreht und angepinnt, ab 720 px nebeneinander, darunter gestapelt. Die Neigung steht still, also nichts für reduced motion. */
+  .ws-prose.md > :global(p:has(> img + img)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-block: 1.6em;
+    padding-inline: 6px;
+  }
+  @container ws (min-width: 720px) {
+    .ws-prose.md > :global(p:has(> img + img)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px;
+      align-items: start;
+    }
+  }
+  .ws-prose.md > :global(p:has(> img + img) > img) {
+    box-sizing: border-box;
+    /* Fotoabzug: Rand aus Papier, die Nadel liegt im oberen Rand */
+    padding: 22px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 11px, var(--ws-marker) 0 5px, transparent 5.5px) no-repeat,
+      var(--n-paper);
+    border-radius: 2px;
+    box-shadow: var(--ws-note-shadow);
+    rotate: -1.2deg;
+  }
+  .ws-prose.md > :global(p:has(> img + img) > img:nth-of-type(even)) {
+    rotate: 1deg;
   }
   /* Listen im Markdown als Zettel-Gruppe (wie .ws-notes im Entwurf): gerade, Farbe wechselt, Text bleibt Liste */
   .ws-prose.md > :global(ul) {

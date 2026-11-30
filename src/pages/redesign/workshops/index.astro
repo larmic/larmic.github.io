@@ -1,6 +1,6 @@
 ---
 // Vorschau: Übersicht der Workshops (Entwurf „workshops“), Gegenstück /workshops/. Nur veröffentlichte Workshops.
-import { getCollection } from 'astro:content';
+import { loadWorkshops } from '../../../data/content';
 import RedesignPage from '../../../layouts/RedesignPage.astro';
 import WsMailLink from '../../../components/werkstatt/WsMailLink.astro';
 import WsMe from '../../../components/werkstatt/WsMe.astro';
@@ -8,9 +8,7 @@ import Contact from '../../../components/werkstatt/workshops/Contact.astro';
 import WorkshopCard from '../../../components/werkstatt/workshops/WorkshopCard.astro';
 import { BUBBLES, SITE } from '../../../data/site';
 
-const workshops = (await getCollection('workshops', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const workshops = await loadWorkshops();
 const COUNT = ['Ein Workshop', 'Zwei Workshops', 'Drei Workshops', 'Vier Workshops', 'Fünf Workshops'];
 const count = COUNT[workshops.length - 1] ?? `${workshops.length} Workshops`;
 const FLOW = [
@@ -34,7 +32,7 @@ const FLOW = [
             <rect x="5" y="6" width="38" height="26" rx="2"></rect>
             <path d="M14 32l-4 12M34 32l4 12M24 32v6M11 14h10M11 20h14M11 26h7"></path>
           </g>
-          <rect x="30" y="11" width="9" height="9" fill="#f39a3d"></rect>
+          <rect class="f-event" x="30" y="11" width="9" height="9"></rect>
         </svg>
         <h1 id="workshops-h">Workshops</h1>
         <p class="ws-lead">Für Teams, die Fachlichkeit und Architektur zusammenbringen wollen.</p>
@@ -63,7 +61,7 @@ const FLOW = [
         </h2>
         <p>Fachlichkeit verstehen, sauber in Code bringen, im Netz verteilen. Jeder Workshop steht für sich.</p>
       </div>
-      <ul class="ws-cards">
+      <ul role="list" class="ws-cards">
         {workshops.map((w) => (
           <WorkshopCard entry={w} />
         ))}
@@ -82,7 +80,7 @@ const FLOW = [
           <span>Kleine Gruppe, wenig Folien, viel Raum für Fragen aus deinem Projektalltag.</span>
         </p>
       </div>
-      <ol class="ws-flow">
+      <ol role="list" class="ws-flow">
         {FLOW.map((s, i) => (
           <li>
             <span class="ws-step" aria-hidden="true">

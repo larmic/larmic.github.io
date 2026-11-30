@@ -1,16 +1,16 @@
 // Alte Bild-Adressen der Hugo-Seite (/workshop/<name>.png) bleiben erreichbar: PNG aus dem WebP-Original,
-// verkleinert und mit Farbpalette (die alten PNGs hatten zusammen 22 MB).
-import { readdirSync } from 'node:fs';
+// verkleinert und mit Farbpalette (die alten PNGs hatten zusammen 22 MB). Nur die Namen, die es auf Hugo gab:
+// Neue Fotos bekommen keine PNG-Adresse. scripts/verify-dist.ts (LEGACY_FILES) prüft, dass alle da sind.
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 
 // Vom Projektordner aus: import.meta.url zeigt beim Build auf den gebündelten Code in dist/
 const DIR = resolve('src/assets/workshops');
 
+const HUGO_NAMES = ['event_storming', 'ddd_hex_architecture'];
+
 export function getStaticPaths() {
-  return readdirSync(DIR)
-    .filter((f) => f.endsWith('.webp'))
-    .map((f) => ({ params: { name: f.replace(/\.webp$/, '') } }));
+  return HUGO_NAMES.map((name) => ({ params: { name } }));
 }
 
 export async function GET({ params }: { params: { name: string } }) {

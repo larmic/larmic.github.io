@@ -1,7 +1,8 @@
 ---
 // Anfrageblock der Workshop-Seiten (#anfrage, genau einmal pro Seite). Anbieter erkennbar wie WorkshopProvider.astro
 // der Live-Seite (§ 6 DDG): Lars als Mitarbeiter von team neusta, Vertragspartner ist die neusta GmbH.
-import { SITE } from '../../../data/site';
+import { NEUSTA_URL, SITE } from '../../../data/site';
+import Note from '../Note.astro';
 import WsMailLink from '../WsMailLink.astro';
 
 interface Props {
@@ -9,12 +10,13 @@ interface Props {
   subject: string; // Betreff der Mail
 }
 const { heading, subject } = Astro.props;
+// as const: Die kind-Prop von Note prüft jede Zettel-Art beim Typcheck
 const ASK = [
   ['actor', 'Wer ist dabei?'],
   ['cmd', 'Wunschzeitraum'],
   ['policy', 'Bei uns oder bei euch'],
   ['event', 'Welcher Prozess, welches Projekt?'],
-];
+] as const;
 ---
 
 <section class="ws-contact" id="anfrage" aria-labelledby="anfrage-h">
@@ -34,14 +36,16 @@ const ASK = [
         />
       </div>
       <p class="ws-legal">
-        Workshops und Beratung biete ich als Mitarbeiter von <a href="https://www.team-neusta.de/de">team neusta</a> an.
-        Vertragspartner ist die neusta GmbH. Anfragen gern an{' '}
+        Workshops und Beratung biete ich als Mitarbeiter von <a href={NEUSTA_URL}>team neusta</a> an. Vertragspartner
+        ist die neusta GmbH. Anfragen gern an{' '}
         <WsMailLink address={SITE.workshopMail} subject={subject} fallback="#anfrage" class="ws-mail" />.
       </p>
     </div>
-    <ul class="ws-ask" aria-label="Hilfreich für die Anfrage">
+    <ul role="list" class="ws-ask" aria-label="Hilfreich für die Anfrage">
       {ASK.map(([kind, text]) => (
-        <li class:list={['ws-note', kind !== 'event' && `n-${kind}`]}>{text}</li>
+        <Note as="li" kind={kind}>
+          {text}
+        </Note>
       ))}
     </ul>
   </div>

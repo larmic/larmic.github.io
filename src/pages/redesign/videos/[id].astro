@@ -1,14 +1,16 @@
 ---
 // Vorschau: Seite eines Videos (Gegenstück /videos/<id>/)
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { loadVideos } from '../../../data/content';
 import RedesignPage from '../../../layouts/RedesignPage.astro';
 import Crumbs from '../../../components/werkstatt/Crumbs.astro';
 import YouTube from '../../../components/werkstatt/videos/YouTube.astro';
 import Comments from '../../../components/Comments.astro';
 import { matClass, preview, topicOf } from '../../../components/werkstatt/ws';
+import { NEUSTA_URL } from '../../../data/site';
 
 export async function getStaticPaths() {
-  const videos = await getCollection('videos');
+  const videos = await loadVideos();
   return videos.map((v) => ({ params: { id: v.id }, props: { v } }));
 }
 const { v } = Astro.props;
@@ -31,7 +33,7 @@ const { Content } = await render(v);
         {d.title}
       </h1>
       <p class="ws-lead">{d.teaser}</p>
-      <ul class="ws-tags" aria-label="Thema">
+      <ul role="list" class="ws-tags" aria-label="Thema">
         <li class:list={['ws-topic', matClass(d.material)]}>{topicOf(d.material)}</li>
       </ul>
 
@@ -46,8 +48,8 @@ const { Content } = await render(v);
       {d.recording === 'freitagsfruehstueck' && (
         <p class="ws-hint">
           <strong>Hinweis:</strong> Dieses Video ist beim <em>Freitagsfrühstück</em> von{' '}
-          <a href="https://www.team-neusta.de/de">team neusta</a> entstanden, einer regelmäßigen Runde zur Weiterbildung
-          und zum technischen Austausch. Die anschließende Diskussion ist nicht Teil des Videos.
+          <a href={NEUSTA_URL}>team neusta</a> entstanden, einer regelmäßigen Runde zur Weiterbildung und zum
+          technischen Austausch. Die anschließende Diskussion ist nicht Teil des Videos.
         </p>
       )}
 

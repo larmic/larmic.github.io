@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { loadVideos } from '../../data/content';
 import IslandPage from '../../layouts/IslandPage.astro';
 import VoxelIcon from '../../components/VoxelIcon.astro';
 import YouTube from '../../components/YouTube.astro';
@@ -8,7 +9,7 @@ import RecordingNote from '../../components/RecordingNote.astro';
 import { MATERIALS } from '../../data/materials';
 
 export async function getStaticPaths() {
-  const videos = await getCollection('videos');
+  const videos = await loadVideos();
   return videos.map((v) => ({ params: { id: v.id }, props: { v } }));
 }
 const { v } = Astro.props;

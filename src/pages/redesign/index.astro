@@ -2,26 +2,17 @@
 // Startseite der Werkstatt-Vorschau (Gegenstück: /). Texte wie auf der heutigen Startseite,
 // Werkzeugkisten aus KITS, Teaser aus den echten Inhalten (Workshops, Videos). Den Blog verlinkt die Vorschau nicht
 // (wird überarbeitet). Farben ordnen Themen nur still zu: Der Text nennt Themen, nie Materialnamen.
-import { getCollection } from 'astro:content';
+import { loadVideos, loadWorkshops } from '../../data/content';
 import RedesignPage from '../../layouts/RedesignPage.astro';
 import WsMe from '../../components/werkstatt/WsMe.astro';
 import Note from '../../components/werkstatt/Note.astro';
 import WsMailLink from '../../components/werkstatt/WsMailLink.astro';
+import VideoScreen from '../../components/werkstatt/videos/VideoScreen.astro';
 import { matClass, preview } from '../../components/werkstatt/ws';
-import { BUBBLES, FOCUS, KITS, SITE, SOCIALS } from '../../data/site';
-import { MATERIALS, type Material } from '../../data/materials';
+import { BUBBLES, FOCUS, FOCUS_MATERIAL, KITS, NEUSTA_URL, ROLE, SITE, SOCIALS } from '../../data/site';
 
-// Schwerpunkte tragen die Farbe ihres Themas; unbekannte Einträge zählen zur Architektur
-const FOCUS_MATERIAL: Partial<Record<string, Material>> = {
-  'Event Storming': 'ki',
-  Microservices: 'ops',
-  DevSecOps: 'ops',
-};
-
-const workshops = (await getCollection('workshops', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
+const workshops = await loadWorkshops();
+const videos = await loadVideos();
 
 /** 'a, b und c' */
 const listing = (items: string[]) =>
@@ -34,9 +25,13 @@ const listing = (items: string[]) =>
     <div class="ws-wrap ws-hero__grid">
       <div>
         <h1 class="ws-name" id="name-h">
-          <mark>LAR</mark>S <mark>MIC</mark>HAELIS
+          {/* Versalien und Textmarker nur fürs Auge; Screenreader lesen den Namen am Stück */}
+          <span aria-hidden="true">
+            <span class="ws-hl">LAR</span>S <span class="ws-hl">MIC</span>HAELIS
+          </span>
+          <span class="ws-sr">Lars Michaelis</span>
         </h1>
-        <p class="ws-role">Entwickler, Architekt, Speaker und Berater</p>
+        <p class="ws-role">{ROLE}</p>
         <p class="ws-lead">
           Ich baue Software mit fachlichem Kern – heute oft gemeinsam mit KI, aber mit klaren Leitplanken. Dazu gebe ich
           Workshops zu Domain-Driven Design, Event Storming und Microservices und spreche auf Konferenzen über
@@ -50,7 +45,7 @@ const listing = (items: string[]) =>
       </div>
       <figure class="ws-board">
         <WsMe bubble={BUBBLES.about} />
-        <ul class="ws-legend-notes" aria-label="Meine Themen">
+        <ul role="list" class="ws-legend-notes" aria-label="Meine Themen">
           <Note as="li" material="hw" tilt="l2">
             Architektur
           </Note>
@@ -81,8 +76,7 @@ const listing = (items: string[]) =>
         <div class="ws-prose">
           <p>
             Ich baue Software von der Datenbank bis zum Button – und bringe sie sicher in Produktion. Fullstack also,
-            mit einer ordentlichen Portion DevSecOps. Seit über 20 Jahren bei{' '}
-            <a href="https://www.team-neusta.de/de">team neusta</a>.
+            mit einer ordentlichen Portion DevSecOps. Seit über 20 Jahren bei <a href={NEUSTA_URL}>team neusta</a>.
           </p>
           <p>
             Am liebsten entwerfe ich Architekturen mit fachlichem Kern: Domain-Driven Design, hexagonale Architektur,
@@ -105,9 +99,9 @@ const listing = (items: string[]) =>
         </div>
         <div class="st-side">
           <h3>Schwerpunkte</h3>
-          <ul class="ws-tags">
+          <ul role="list" class="ws-tags">
             {FOCUS.map((f) => (
-              <li class:list={['ws-chip', matClass(FOCUS_MATERIAL[f] ?? 'hw')]}>{f}</li>
+              <li class:list={['ws-chip', matClass(FOCUS_MATERIAL[f])]}>{f}</li>
             ))}
           </ul>
         </div>
@@ -131,7 +125,7 @@ const listing = (items: string[]) =>
               <h3 id={`kit-${kit.id}`}>{kit.title}</h3>
               <p>{kit.sub}</p>
             </div>
-            <ul class="ws-kit__wall">
+            <ul role="list" class="ws-kit__wall">
               {kit.items.map((it) => (
                 <li class="ws-tool" style={`--c:${it.color}`}>
                   {it.label}
@@ -154,7 +148,7 @@ const listing = (items: string[]) =>
           </h2>
           <p>Für Teams, die Fachlichkeit und Architektur zusammenbringen wollen.</p>
         </div>
-        <ul class="ws-notes ws-notes--3 st-ws-notes">
+        <ul role="list" class="ws-notes ws-notes--3 st-ws-notes">
           {workshops.map((w) => (
             <li>
               <Note
@@ -189,20 +183,9 @@ const listing = (items: string[]) =>
       <div class="ws-cards st-cards">
         {videos.length > 0 && (
           <article class="ws-card ws-mat-metal">
-            <div class="ws-video__screen">
-              <svg
-                class="ws-video__play"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-                focusable="false"
-                style={`--play:${MATERIALS.ops.play}`}
-              >
-                <path fill="currentColor" d="M4 2H6V3H8V4H10V5H12V6H14V10H12V11H10V12H8V13H6V14H4Z" />
-              </svg>
-              <span class="ws-video__label">
-                {videos.length} {videos.length === 1 ? 'Talk' : 'Talks'}
-              </span>
-            </div>
+            <VideoScreen material="ops">
+              {videos.length} {videos.length === 1 ? 'Talk' : 'Talks'}
+            </VideoScreen>
             <div class="ws-card__body">
               <p class="ws-kicker">Videos</p>
               <h3>Einige Talks zum Nachschauen</h3>

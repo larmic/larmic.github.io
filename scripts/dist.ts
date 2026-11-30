@@ -4,6 +4,7 @@
 //    Links (<a href>) und Hinweise wie canonical sind erlaubt, sie lädt erst ein Klick bzw. niemand.
 // 2. Alte Adressen leiten weiter (Astro schreibt dafür kleine Seiten mit <meta http-equiv="refresh">): auf eine
 //    Seite, die es gibt, oder auf eine freigegebene fremde Domain (deren Seiten liegen nicht in dist).
+// 3. Die Live-Seite verlinkt die Werkstatt-Vorschau unter /redesign/ nicht (docs/redesign.md), auch nicht aus Inhalten.
 
 const OWN_HOSTS = new Set(['larmic.de', 'www.larmic.de']);
 /** Fremde Hosts, auf die alte Adressen weiterleiten dürfen: das Kinderspiel Mitwachsen mit eigener Seite */
@@ -69,6 +70,16 @@ export function externalResources(html: string): string[] {
     if (tag.toLowerCase() !== 'a') found.push(...foreignInTag(tag.toLowerCase(), attrs));
   for (const [, css = ''] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi))
     for (const url of cssUrls(css)) if (isForeign(url)) found.push(`<style> ${url}`);
+  return found;
+}
+
+/** Links (href) einer Seite auf die Vorschau: /redesign… oder https://(www.)larmic.de/redesign… */
+export function previewLinks(html: string): string[] {
+  const found: string[] = [];
+  for (const [, attrs = ''] of html.matchAll(/<[a-z][\w-]*\b([^>]*)>/gi)) {
+    const href = attr(attrs, 'href')?.trim();
+    if (href && /^(?:(?:https?:)?\/\/(?:www\.)?larmic\.de)?\/redesign(?:[/?#]|$)/i.test(href)) found.push(href);
+  }
   return found;
 }
 

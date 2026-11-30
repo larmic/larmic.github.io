@@ -11,7 +11,7 @@ import Clouds from '../components/Clouds.astro';
 import NameTiles from '../components/NameTiles.astro';
 import Island from '../components/Island.astro';
 import MailLink from '../components/MailLink.astro';
-import { SITE } from '../data/site';
+import { ROLE, SITE } from '../data/site';
 import { particleCss } from '../lib/voxel/world';
 
 interface Props {
@@ -41,7 +41,7 @@ const {
     <div class="hero">
       <div class="hero-text">
         <NameTiles />
-        <p class="subtitle">Entwickler, Architekt, Speaker und Berater</p>
+        <p class="subtitle">{ROLE}</p>
         <p class="intro">
           Ich baue Software mit fachlichem Kern – heute oft gemeinsam mit KI, aber mit klaren Leitplanken. Dazu gebe ich
           Workshops zu Domain-Driven Design, Event Storming und Microservices und spreche auf Konferenzen über

@@ -13,7 +13,7 @@ const { posts, series } = Astro.props;
 const seriesOf = (id?: string) => series.find((s) => s.entry.id === id)?.entry.data;
 ---
 
-<ol class="ws-posts">
+<ol role="list" class="ws-posts">
   {posts.map((p) => {
     const s = seriesOf(p.data.series);
     return (

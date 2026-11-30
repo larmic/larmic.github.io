@@ -6,6 +6,7 @@ import { render } from 'astro:content';
 import RedesignPage from '../../../../layouts/RedesignPage.astro';
 import Crumbs from '../../../../components/werkstatt/Crumbs.astro';
 import Track from '../../../../components/werkstatt/Track.astro';
+import Progress from '../../../../components/werkstatt/blog/Progress.astro';
 import { matClass, preview } from '../../../../components/werkstatt/ws';
 import { loadBlog } from '../../../../data/blog';
 import { upcoming } from '../../../../lib/blog/posts';
@@ -33,15 +34,7 @@ const rest = upcoming(posts.length, d.parts);
       </p>
       <h1>{d.title}</h1>
       <p class="ws-lead">{d.teaser}</p>
-      <div
-        class="ws-progress se-progress"
-        role="img"
-        aria-label={`${posts.length} von ${d.parts} Teilen veröffentlicht`}
-      >
-        {Array.from({ length: d.parts }, (_, i) => (
-          <i class:list={[i < posts.length && 'is-done']} />
-        ))}
-      </div>
+      <Progress parts={d.parts} done={posts.length} class="se-progress" />
     </div>
   </section>
 
@@ -59,7 +52,7 @@ const rest = upcoming(posts.length, d.parts);
       <h2 id="teile-h" class="ws-scribble">
         Die Teile
       </h2>
-      <ol class="ws-parts">
+      <ol role="list" class="ws-parts">
         {posts.map((p) => (
           <li>
             <span class="ws-parts__num">{p.data.part}</span>
@@ -91,10 +84,11 @@ const rest = upcoming(posts.length, d.parts);
   .ws-hero .ws-kicker {
     margin-top: 18px;
   }
-  .se-progress i {
+  /* Progress ist eine eigene Komponente: Ihre Kästchen erreicht der Seitenstil nur über :global */
+  .ws-hero :global(.se-progress i) {
     border-color: var(--mat, var(--m-crystal-edge));
   }
-  .se-progress :global(i.is-done) {
+  .ws-hero :global(.se-progress i.is-done) {
     background: var(--mat, var(--m-crystal-edge));
   }
   .ws-parts :global(.ws-track) {

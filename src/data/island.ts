@@ -1,12 +1,12 @@
 // Die Insel mit allen Kisten: Workshops, Videos und Blog-Serien aus den Inhalten, jede Kiste in ihrer Themenfarbe.
-import { getCollection } from 'astro:content';
 import type { Scene } from '../lib/voxel/world';
 import { AVATAR } from './avatar';
 import { loadBlog } from './blog';
+import { loadVideos, loadWorkshops } from './content';
 import { buildWorld, type ChildItem } from './island-layout';
 import { MATERIALS, type Material } from './materials';
 
-type Entry = { id: string; data: { short: string; material: Material; order: number } };
+type Entry = { id: string; data: { short: string; material: Material } };
 
 const crate = (e: { id: string; data: { short: string; material: Material } }, href: string): ChildItem => ({
   id: e.id,
@@ -16,8 +16,9 @@ const crate = (e: { id: string; data: { short: string; material: Material } }, h
   href,
 });
 
+// Die Lader liefern schon in der Reihenfolge der Kisten
 const items = (section: 'workshops' | 'videos', entries: Entry[]) =>
-  entries.sort((a, b) => a.data.order - b.data.order).map((e) => crate(e, `/${section}/${e.id}/`));
+  entries.map((e) => crate(e, `/${section}/${e.id}/`));
 
 /** Eine Kiste pro Serie mit eigener Kiste (`featured`) und mindestens einem veröffentlichten Teil */
 const seriesCrates = async () =>
@@ -30,8 +31,8 @@ let cached: Scene | undefined;
 export async function islandScene(): Promise<Scene> {
   cached ??= buildWorld(
     {
-      workshops: items('workshops', await getCollection('workshops', ({ data }) => !data.draft)),
-      videos: items('videos', await getCollection('videos')),
+      workshops: items('workshops', await loadWorkshops()),
+      videos: items('videos', await loadVideos()),
       blog: await seriesCrates(),
     },
     AVATAR,

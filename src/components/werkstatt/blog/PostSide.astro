@@ -1,10 +1,11 @@
 ---
 // Seitenleiste eines Posts: Inhalt, Serienteile, Belege und das Gegenstück aus der anderen Spur.
-// Verlinkt wird nur, was es gibt: geplante Teile stehen als Text da („Teil n folgt“).
+// Verlinkt wird nur, was es gibt: geplante Teile stehen als Text da (upcoming(): „Teil n bis m erscheinen noch.“).
+// Die Spur steht hier klein in <small> mit Symbol und Text, nicht als Pille (Track.astro) wie auf der Serienseite.
 import type { MarkdownHeading } from 'astro';
 import type { Post, SeriesView } from '../../../data/blog';
 import { TRACKS } from '../../../data/blog-taxonomy';
-import { formatDate } from '../../../lib/blog/posts';
+import { formatDate, upcoming } from '../../../lib/blog/posts';
 import Track from '../Track.astro';
 import { matClass, preview } from '../ws';
 
@@ -17,8 +18,7 @@ interface Props {
 const { post, headings, series, counterpart } = Astro.props;
 const toc = headings.filter((h) => h.depth === 2);
 const evidence = post.data.evidence;
-const planned = series ? series.entry.data.parts - series.posts.length : 0;
-const nextPart = series ? series.posts.length + 1 : 0;
+const rest = series && upcoming(series.posts.length, series.entry.data.parts);
 ---
 
 <aside class="ws-side" aria-label="Zum Post">
@@ -37,7 +37,7 @@ const nextPart = series ? series.posts.length + 1 : 0;
   {series && (
     <section class:list={['ws-side__box', matClass(series.entry.data.material)]} aria-labelledby="serie-h">
       <h2 id="serie-h">Serie: {series.entry.data.short}</h2>
-      <ol class="ws-parts">
+      <ol role="list" class="ws-parts">
         {series.posts.map((p) => {
           const current = p.id === post.id;
           const t = TRACKS[p.data.track];
@@ -56,13 +56,10 @@ const nextPart = series ? series.posts.length + 1 : 0;
             </li>
           );
         })}
-        {planned > 0 && (
+        {rest && (
           <li class="is-planned">
-            <span class="ws-parts__num">{nextPart}</span>
-            <div>
-              Teil {nextPart} folgt
-              <small>{planned === 1 ? 'noch 1 Teil geplant' : `noch ${planned} Teile geplant`}</small>
-            </div>
+            <span class="ws-parts__num">{series.posts.length + 1}</span>
+            <div>{rest}</div>
           </li>
         )}
       </ol>
@@ -71,7 +68,7 @@ const nextPart = series ? series.posts.length + 1 : 0;
   {evidence && (
     <section class="ws-side__box ws-mat-metal" aria-labelledby="belege-h">
       <h2 id="belege-h">Belege</h2>
-      <ul class="ws-evidence">
+      <ul role="list" class="ws-evidence">
         {evidence.items.map((e) => (
           <li>
             <code>{e.hash}</code>

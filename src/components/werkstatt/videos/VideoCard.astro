@@ -2,8 +2,8 @@
 // Karte eines Videos in der Vorschau: Bildschirm mit Play-Symbol (Pixel wie im Entwurf), Thema (nur in Worten,
 // ohne Materialnamen), Teaser, Link.
 import type { CollectionEntry } from 'astro:content';
-import { MATERIALS } from '../../../data/materials';
 import { matClass, preview, topicOf } from '../ws';
+import VideoScreen from './VideoScreen.astro';
 
 interface Props {
   entry: CollectionEntry<'videos'>;
@@ -13,21 +13,10 @@ const d = entry.data;
 ---
 
 <li class:list={['ws-card', matClass(d.material)]}>
-  <div class="ws-video__screen">
-    <svg
-      class="ws-video__play"
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      focusable="false"
-      style={`--play:${MATERIALS[d.material].play}`}
-    >
-      <path fill="currentColor" d="M4 2H6V3H8V4H10V5H12V6H14V10H12V11H10V12H8V13H6V14H4Z"></path>
-    </svg>
-    <span class="ws-video__label">Talk</span>
-  </div>
+  <VideoScreen material={d.material}>Talk</VideoScreen>
   <div class="ws-card__body">
     <h2>{d.short}</h2>
-    <ul class="ws-tags" aria-label="Thema">
+    <ul role="list" class="ws-tags" aria-label="Thema">
       <li class:list={['ws-topic', matClass(d.material)]}>{topicOf(d.material)}</li>
     </ul>
     <p>{d.teaser}</p>
