@@ -1,6 +1,6 @@
 import type { Material } from './materials';
 
-// Zentrale Seitendaten. Texte der Startseite stehen direkt in den Komponenten unter src/components/.
+// Zentrale Seitendaten. Texte der Seiten stehen direkt in src/pages/ und src/components/.
 
 /** Rolle unter dem Namen: Seitentitel, Kopf, Fuß, JSON-LD */
 export const ROLE = 'Entwickler, Architekt, Speaker und Berater';
@@ -15,7 +15,7 @@ export const SITE = {
   workshopMail: 'l.michaelis@neusta.de', // Workshops und Beratung laufen über team neusta; wie `mail` nur per MailLink
 };
 
-// Das Kinderspiel hat eigene Seiten (Organisation mitwachsen-spiele); die Insel führt zur Homepage dort
+// Das Kinderspiel hat eigene Seiten (Organisation mitwachsen-spiele); die Pilz-Tür in Kopf und Fuß führt zur Homepage dort
 export const MITWACHSEN = {
   home: 'https://www.mitwachsen-spiele.de/',
   domain: 'mitwachsen-spiele.de', // als sr-only-Text an der Pilz-Tür
@@ -29,13 +29,12 @@ export const SOCIALS = [
   { name: 'Xing', href: 'https://www.xing.com/profile/Lars_Michaelis2/cv' },
 ];
 
-// Sprechblasen der Figur je Bereich – auf der Insel und auf den Detailseiten
+// Sprechblasen neben Lars' Foto je Bereich
 export const BUBBLES = {
   about: 'Das bin ich. Entwicklung, Architektur und KI mit Leitplanken.',
   workshops: 'Lass uns gemeinsam modellieren!',
-  videos: 'Popcorn bereit? Hier sind meine Talks.',
+  videos: 'Popcorn bereit? Hier sind einige meiner Talks.',
   blog: 'Früher bin ich hier runtergefallen.',
-  tree: 'Schöne Aussicht!', // Easter Egg: oben im Baum
 };
 
 export const FOCUS = [
@@ -55,14 +54,14 @@ export const FOCUS_MATERIAL: Record<(typeof FOCUS)[number], Material> = {
   DevSecOps: 'ops',
 };
 
-export type Kit = {
-  id: Exclude<Material, 'gr'>; // Material der Kiste: Block und Farbe kommen aus MATERIALS
+type Kit = {
+  id: Exclude<Material, 'gr'>; // Material der Kiste: gibt ihr die Farbe des Themas
   title: string;
   sub: string;
   items: { label: string; color: string }[];
 };
 
-// Drei Kisten mit je sechs Slots. `color` tönt den Block.
+// Drei Werkzeugkisten der Startseite. `color` ist die Farbe des Werkzeugs an der Wand.
 export const KITS: Kit[] = [
   {
     id: 'hw',

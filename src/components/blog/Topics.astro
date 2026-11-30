@@ -1,0 +1,22 @@
+---
+// Themen eines Posts. Kein Link: Themenseiten gibt es nicht. Der Rand trägt die Materialfarbe des Themas.
+import { TAGS, type TagId } from '../../data/blog-taxonomy';
+import type { Material } from '../../data/materials';
+import { matClass } from '../ws';
+
+interface Props {
+  tags: TagId[];
+}
+const { tags } = Astro.props;
+const materialOf = (tag: TagId): Material | undefined => {
+  const t: { material?: Material } = TAGS[tag];
+  return t.material;
+};
+---
+
+<ul role="list" class="ws-tags">
+  {tags.map((tag) => {
+    const m = materialOf(tag);
+    return <li class:list={['ws-topic', m && matClass(m)]}>{tag}</li>;
+  })}
+</ul>

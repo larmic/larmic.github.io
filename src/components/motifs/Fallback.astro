@@ -1,0 +1,37 @@
+---
+// Motiv für Workshops ohne eigenes Motiv: neutrale Tafel mit zwei Zetteln aus Titel und Kurztext.
+// So hat ein neuer Workshop sofort eine Seite; ein eigenes Motiv kommt in Motif.astro dazu.
+// data-motif="fallback": e2e/site.spec.ts verlangt für jeden veröffentlichten Workshop ein eigenes Motiv.
+import type { Material } from '../../data/materials';
+import Note from '../Note.astro';
+
+interface Props {
+  variant?: 'card' | 'hero';
+  material: Material;
+  title: string;
+  short: string;
+}
+const { variant = 'card', material, title, short } = Astro.props;
+---
+
+{variant === 'hero' ? (
+  <figure class="ws-board ws-motif" data-motif="fallback">
+    <div class="ws-legend-notes">
+      <Note material={material} tilt="l2" size="lg">
+        {title}
+      </Note>
+      <Note kind="paper" tilt="r1">
+        {short}
+      </Note>
+    </div>
+  </figure>
+) : (
+  <div class="ws-timeline ws-timeline--mini" aria-hidden="true" data-motif="fallback">
+    <Note material={material} tilt="l2">
+      {title}
+    </Note>
+    <Note kind="paper" tilt="r1">
+      {short}
+    </Note>
+  </div>
+)}

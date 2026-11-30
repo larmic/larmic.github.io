@@ -4,7 +4,8 @@
 //    Links (<a href>) und Hinweise wie canonical sind erlaubt, sie lädt erst ein Klick bzw. niemand.
 // 2. Alte Adressen leiten weiter (Astro schreibt dafür kleine Seiten mit <meta http-equiv="refresh">): auf eine
 //    Seite, die es gibt, oder auf eine freigegebene fremde Domain (deren Seiten liegen nicht in dist).
-// 3. Die Live-Seite verlinkt die Werkstatt-Vorschau unter /redesign/ nicht (docs/redesign.md), auch nicht aus Inhalten.
+// 3. Die frühere Werkstatt-Vorschau unter /redesign/ besteht nur noch aus Weiterleitungen: Keine Seite verlinkt sie,
+//    auch nicht aus Inhalten, und jede Seite der Bereiche hat dort ihre alte Adresse, die auf sie weiterleitet.
 
 const OWN_HOSTS = new Set(['larmic.de', 'www.larmic.de']);
 /** Fremde Hosts, auf die alte Adressen weiterleiten dürfen: das Kinderspiel Mitwachsen mit eigener Seite */
@@ -73,8 +74,8 @@ export function externalResources(html: string): string[] {
   return found;
 }
 
-/** Links (href) einer Seite auf die Vorschau: /redesign… oder https://(www.)larmic.de/redesign… */
-export function previewLinks(html: string): string[] {
+/** Links (href) einer Seite auf die frühere Vorschau: /redesign… oder https://(www.)larmic.de/redesign… */
+export function redesignLinks(html: string): string[] {
   const found: string[] = [];
   for (const [, attrs = ''] of html.matchAll(/<[a-z][\w-]*\b([^>]*)>/gi)) {
     const href = attr(attrs, 'href')?.trim();
@@ -103,3 +104,13 @@ export function redirectProblem(to: string, actual: string | null, exists: (path
   const host = new URL(to, 'https://larmic.de').hostname;
   return REDIRECT_HOSTS.has(host) ? null : `Ziel ${to} liegt auf ${host}, das ist nicht freigegeben (REDIRECT_HOSTS)`;
 }
+
+/** Seiten, die es in der Vorschau unter /redesign/ gab: Start, Workshops, Videos und Blog samt Unterseiten */
+const REDESIGN_SECTIONS = /^\/(?:(?:workshops|videos|blog)\/(?:[^?#]*\/)?)?$/;
+
+/** Alte Adresse unter /redesign/ zu einer Seite (Pfad mit Schrägstrich am Ende), oder null, wenn es keine gab */
+export const redesignPathOf = (path: string): string | null =>
+  REDESIGN_SECTIONS.test(path) ? `/redesign${path}` : null;
+
+/** Neue Adresse zu einer alten unter /redesign/: '/redesign/blog/x/' → '/blog/x/', '/redesign/' → '/' */
+export const fromRedesign = (path: string): string => path.replace(/^\/redesign(?=\/)/, '');

@@ -1,11 +1,14 @@
 ---
-import '../../../styles/blog.css';
+// Serienseite: Vorwort, veröffentlichte Teile, was noch kommt.
+// Nur Serien aus loadBlog(); geplante Teile bleiben Text, nie Link.
+import '../../../styles/werkstatt-blog.css';
 import { render } from 'astro:content';
-import IslandPage from '../../../layouts/IslandPage.astro';
-import VoxelIcon from '../../../components/VoxelIcon.astro';
-import TrackLabel from '../../../components/TrackLabel.astro';
-import { loadBlog, restFor } from '../../../data/blog';
-import { MATERIALS } from '../../../data/materials';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import Track from '../../../components/Track.astro';
+import Progress from '../../../components/blog/Progress.astro';
+import { matClass } from '../../../components/ws';
+import { loadBlog } from '../../../data/blog';
 import { upcoming } from '../../../lib/blog/posts';
 
 export async function getStaticPaths() {
@@ -15,49 +18,85 @@ export async function getStaticPaths() {
 const { series } = Astro.props;
 const { entry, posts, status } = series;
 const d = entry.data;
-const m = MATERIALS[d.material];
 const { Content } = await render(entry);
 const rest = upcoming(posts.length, d.parts);
 ---
 
-<IslandPage
-  title={`${d.short} – Blog-Serie`}
-  description={d.teaser}
-  rest={restFor({ id: entry.id, featured: d.featured })}
->
+<SiteLayout title={`${d.short} – Blog-Serie`} description={d.teaser} section="blog">
   <link slot="head" rel="alternate" type="application/rss+xml" title="larmic.de – Blog" href="/blog/rss.xml" />
-  <div class="panel-head">
-    <VoxelIcon block={m.block} color={m.icon} size={64} />
-    <div>
-      <h1>{d.title}</h1>
-      <p class="series-status">
+  <section class:list={['ws-hero ws-hero--page', matClass(d.material)]}>
+    <div class="ws-wrap">
+      <Crumbs items={[{ label: 'Start', href: '/' }, { label: 'Blog', href: '/blog/' }, { label: d.short }]} />
+      <p class="ws-kicker">
         Serie · {status}, Teil {posts.length} von {d.parts}
       </p>
+      <h1>{d.title}</h1>
+      <p class="ws-lead">{d.teaser}</p>
+      <Progress parts={d.parts} done={posts.length} class="se-progress" />
     </div>
+  </section>
+
+  <div class="ws-wrap">
+    <section class="ws-sec ws-sec--tight" aria-labelledby="vorwort-h">
+      <h2 id="vorwort-h" class="ws-scribble">
+        Vorwort
+      </h2>
+      <div class="ws-prose">
+        <Content />
+      </div>
+    </section>
+
+    <section class="ws-sec" aria-labelledby="teile-h">
+      <h2 id="teile-h" class="ws-scribble">
+        Die Teile
+      </h2>
+      <ol role="list" class="ws-parts">
+        {posts.map((p) => (
+          <li>
+            <span class="ws-parts__num">{p.data.part}</span>
+            <div>
+              <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+              <small>
+                {p.data.pattern && `Muster ${p.data.part}: ${p.data.pattern.title} · `}
+                {p.minutes} Min.
+              </small>
+              <Track track={p.data.track} />
+            </div>
+          </li>
+        ))}
+        {rest && (
+          <li class="is-planned">
+            <span class="ws-parts__num">{posts.length + 1}</span>
+            <div>{rest}</div>
+          </li>
+        )}
+      </ol>
+      <p class="se-back">
+        <a href="/blog/">Alle Posts</a>
+      </p>
+    </section>
   </div>
-  <div class="prose">
-    <Content />
-  </div>
-  <h2 class="blog-h2">Die Teile</h2>
-  <ol class="series-parts">
-    {posts.map((p) => (
-      <li>
-        <span class="no pxf">{p.data.part}</span>
-        <div>
-          <a href={`/blog/${p.id}/`}>{p.data.title}</a>
-          <p class="postlist-meta">
-            <TrackLabel track={p.data.track} />
-            <span>
-              {p.data.pattern && `Muster ${p.data.part}: ${p.data.pattern.title} · `}
-              {p.minutes} Min.
-            </span>
-          </p>
-        </div>
-      </li>
-    ))}
-  </ol>
-  {rest && <p class="upcoming">{rest}</p>}
-  <a class="backlink" href="/blog/">
-    Alle Posts
-  </a>
-</IslandPage>
+</SiteLayout>
+
+<style>
+  .ws-hero .ws-kicker {
+    margin-top: 18px;
+  }
+  /* Progress ist eine eigene Komponente: Ihre Kästchen erreicht der Seitenstil nur über :global */
+  .ws-hero :global(.se-progress i) {
+    border-color: var(--mat, var(--m-crystal-edge));
+  }
+  .ws-hero :global(.se-progress i.is-done) {
+    background: var(--mat, var(--m-crystal-edge));
+  }
+  .ws-parts :global(.ws-track) {
+    margin-top: 6px;
+  }
+  .ws-parts a {
+    font-weight: 800;
+  }
+  .se-back {
+    margin-top: 24px;
+    font-weight: 700;
+  }
+</style>

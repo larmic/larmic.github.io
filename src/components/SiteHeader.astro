@@ -1,12 +1,121 @@
 ---
-import { CUBE_VIEWBOX } from '../lib/voxel/cube';
+// Kopf jeder Seite: Marke, Navigation (Start, Workshops, Videos) und die kompakte Pilz-Tür zum Kinderspiel.
+// aria-current="page" nur, wenn der Link die Seite selbst ist, "true" auf Unterseiten des Bereichs.
+// Der Blog steht bewusst nicht in der Navigation (wird überarbeitet): Auf /blog/ ist kein Punkt aktiv.
+// Pilz-Tür wie im Fuß: normaler Link im selben Tab, kein target/rel/aria-label/aria-current, ↗ aria-hidden, Domain sr-only.
+import { MITWACHSEN } from '../data/site';
+import GrassCube from './GrassCube.astro';
+import Mushroom from './Mushroom.astro';
+import type { Section } from './ws';
+
+interface Props {
+  section?: Section;
+}
+const { section } = Astro.props;
+const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const items: { id: Section; label: string; href: string }[] = [
+  { id: 'start', label: 'Start', href: '/' },
+  { id: 'workshops', label: 'Workshops', href: '/workshops/' },
+  { id: 'videos', label: 'Videos', href: '/videos/' },
+];
+const current = (item: (typeof items)[number]) =>
+  here === item.href ? 'page' : section === item.id ? 'true' : undefined;
 ---
 
-<div class="site-header">
-  <a class="logo" href="/">
-    <svg width="34" height="36" viewBox={CUBE_VIEWBOX} aria-hidden="true">
-      <use href="#v-grass"></use>
-    </svg>
-    <span>larmic.de</span>
-  </a>
-</div>
+<header class="ws-top">
+  <div class="ws-wrap">
+    <a class="ws-brand" href="/">
+      <GrassCube class="ws-cube" />
+      <span>
+        larmic<span class="ws-tld">.de</span>
+        <small>Lars Michaelis</small>
+      </span>
+    </a>
+    <nav class="ws-nav" aria-label="Hauptnavigation">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={item.href} aria-current={current(item)}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="ws-door" href={MITWACHSEN.home}>
+      <Mushroom class="ws-door__icon" />
+      <span class="ws-door__label">
+        Mitwachsen <span aria-hidden="true">↗</span>
+        <span class="ws-sr">– eigene Seite: {MITWACHSEN.domain}</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<style>
+  /* Schmal: Marke und Tür in der ersten Zeile, Navigation darunter über die volle Breite.
+     Breit: Marke, Navigation, Tür in einer Zeile. */
+  .ws-door {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 4px 10px 4px 6px;
+    color: var(--ws-ink);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+    hyphens: none;
+    border: 2px dashed var(--ws-line);
+    border-radius: 10px;
+    background: var(--ws-surface);
+  }
+  .ws-door:hover {
+    color: var(--ws-ink);
+    border-color: var(--ws-marker);
+  }
+  .ws-door :global(.ws-door__icon) {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    display: block;
+  }
+  .ws-top :global(.ws-nav) {
+    order: 3;
+    width: 100%;
+  }
+  /* Sehr schmal (unter 340 px): enger, damit Marke und Tür in einer Zeile bleiben */
+  @container ws (max-width: 339px) {
+    .ws-top .ws-wrap {
+      column-gap: 8px;
+    }
+    .ws-door {
+      gap: 4px;
+      padding: 4px 8px 4px 4px;
+      font-size: 14px;
+    }
+    .ws-door :global(.ws-door__icon) {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  @container ws (min-width: 600px) {
+    .ws-top :global(.ws-nav ul) {
+      justify-content: flex-start;
+    }
+  }
+  @container ws (min-width: 860px) {
+    .ws-top :global(.ws-nav) {
+      order: 2;
+      width: auto;
+      margin-left: auto;
+    }
+    .ws-door {
+      order: 3;
+      font-size: 16px;
+    }
+  }
+</style>

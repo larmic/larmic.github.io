@@ -1,0 +1,37 @@
+---
+// Liste von Posts: Datum, Spur (Symbol und Text), Lesezeit, Titel als Link, Teaser und Serienzeile
+import type { Post, SeriesView } from '../../data/blog';
+import { formatDate, isoDate } from '../../lib/blog/posts';
+import Track from '../Track.astro';
+
+interface Props {
+  posts: Post[];
+  series: SeriesView[];
+}
+const { posts, series } = Astro.props;
+const seriesOf = (id?: string) => series.find((s) => s.entry.id === id)?.entry.data;
+---
+
+<ol role="list" class="ws-posts">
+  {posts.map((p) => {
+    const s = seriesOf(p.data.series);
+    return (
+      <li class="ws-post">
+        <p class="ws-post__meta">
+          <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+          <Track track={p.data.track} />
+          <span>{p.minutes} Min. Lesezeit</span>
+        </p>
+        <h3>
+          <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+        </h3>
+        <p>{p.data.teaser}</p>
+        {s && (
+          <p class="ws-post__series">
+            {s.short} · Teil {p.data.part} von {s.parts}
+          </p>
+        )}
+      </li>
+    );
+  })}
+</ol>

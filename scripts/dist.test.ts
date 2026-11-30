@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { externalResources, isForeign, previewLinks, redirectProblem, redirectTarget } from './dist';
+import {
+  externalResources,
+  fromRedesign,
+  isForeign,
+  redesignLinks,
+  redesignPathOf,
+  redirectProblem,
+  redirectTarget,
+} from './dist';
 
 describe('Externe Ressourcen', () => {
   it('erkennt fremde Hosts, auch protokollrelativ; eigene und relative Adressen sind erlaubt', () => {
@@ -64,14 +72,14 @@ describe('Weiterleitungen', () => {
   });
 });
 
-describe('Links auf die Vorschau', () => {
+describe('Frühere Vorschau unter /redesign/', () => {
   it('findet relative und absolute Links auf /redesign, auch mit www und in jedem Tag mit href', () => {
     const html = `
       <a href="/redesign/">a</a>
       <a class="x" href='https://larmic.de/redesign/videos/'>b</a>
       <a href=//www.larmic.de/redesign>c</a>
       <link rel="alternate" href="/redesign?x=1">`;
-    expect(previewLinks(html)).toEqual([
+    expect(redesignLinks(html)).toEqual([
       '/redesign/',
       'https://larmic.de/redesign/videos/',
       '//www.larmic.de/redesign',
@@ -85,6 +93,21 @@ describe('Links auf die Vorschau', () => {
       <a href="/blog/redesign/">b</a>
       <a href="https://example.com/redesign/">c</a>
       <p>Die Vorschau liegt unter /redesign/.</p>`;
-    expect(previewLinks(html)).toEqual([]);
+    expect(redesignLinks(html)).toEqual([]);
+  });
+
+  it('kennt zu jeder Seite von Start, Workshops, Videos und Blog die alte Adresse, zu anderen keine', () => {
+    expect(redesignPathOf('/')).toBe('/redesign/');
+    expect(redesignPathOf('/workshops/')).toBe('/redesign/workshops/');
+    expect(redesignPathOf('/videos/testcontainers/')).toBe('/redesign/videos/testcontainers/');
+    expect(redesignPathOf('/blog/serie/mitwachsen/')).toBe('/redesign/blog/serie/mitwachsen/');
+    for (const p of ['/impressum/', '/datenschutz/', '/spiele/', '/about/', '/workshopsx/', '/blog/rss.xml'])
+      expect(redesignPathOf(p), p).toBeNull();
+  });
+
+  it('führt eine alte Adresse auf ihr Gegenstück', () => {
+    expect(fromRedesign('/redesign/')).toBe('/');
+    expect(fromRedesign('/redesign/blog/erst-die-zaeune/')).toBe('/blog/erst-die-zaeune/');
+    expect(fromRedesign('/redesigner/')).toBe('/redesigner/');
   });
 });

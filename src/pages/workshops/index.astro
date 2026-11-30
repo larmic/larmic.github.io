@@ -1,37 +1,121 @@
 ---
+// Übersicht der Workshops: nur veröffentlichte (loadWorkshops()), Ablauf und Anfrageblock.
 import { loadWorkshops } from '../../data/content';
-import IslandPage from '../../layouts/IslandPage.astro';
-import VoxelIcon from '../../components/VoxelIcon.astro';
-import WorkshopCard from '../../components/WorkshopCard.astro';
-import WorkshopProvider from '../../components/WorkshopProvider.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import MailLink from '../../components/MailLink.astro';
+import Me from '../../components/Me.astro';
+import Contact from '../../components/workshops/Contact.astro';
+import WorkshopCard from '../../components/workshops/WorkshopCard.astro';
+import { BUBBLES, SITE } from '../../data/site';
 
 const workshops = await loadWorkshops();
+const COUNT = ['Ein Workshop', 'Zwei Workshops', 'Drei Workshops', 'Vier Workshops', 'Fünf Workshops'];
+const count = COUNT[workshops.length - 1] ?? `${workshops.length} Workshops`;
+const FLOW = [
+  { title: 'Anfragen', when: 'per Mail', text: 'Kurz schreiben, worum es geht.', c: 'var(--n-actor)' },
+  { title: 'Abstimmen', text: 'Termin, Ort und Gruppe.', c: 'var(--n-cmd)' },
+  { title: 'Vorbereiten', text: 'Alles Nötige kommt mit der Einladung.', c: 'var(--n-policy)' },
+  { title: 'Workshop', when: 'in Präsenz', text: 'Bei uns oder bei euch vor Ort.' },
+];
 ---
 
-<IslandPage
+<SiteLayout
   title="Workshops"
   description="Workshops von Lars Michaelis zu Domain-Driven Design, hexagonaler Architektur, Event Storming und Microservices."
-  rest="workshops"
-  cta={{ label: 'Workshop anfragen', subject: 'Anfrage Workshop' }}
+  section="workshops"
 >
-  <script is:inline>
+  <script is:inline slot="head">
     // Alte Links /workshops/#workshop-<id> führen auf die Seite des Workshops
     {
       const id = location.hash.startsWith('#workshop-') ? location.hash.slice(10) : '';
       if (/^[\w-]+$/.test(id)) location.replace(`/workshops/${id}/`);
     }
   </script>
-  <div class="panel-head">
-    <VoxelIcon block="board" size={64} />
-    <div>
-      <h1>Workshops</h1>
-      <p>Für Teams, die Fachlichkeit und Architektur zusammenbringen wollen.</p>
+  <section class="ws-hero ws-hero--page" aria-labelledby="workshops-h">
+    <div class="ws-wrap ws-hero__grid">
+      <div>
+        <svg class="ws-hero__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="6" width="38" height="26" rx="2"></rect>
+            <path d="M14 32l-4 12M34 32l4 12M24 32v6M11 14h10M11 20h14M11 26h7"></path>
+          </g>
+          <rect class="f-event" x="30" y="11" width="9" height="9"></rect>
+        </svg>
+        <h1 id="workshops-h">Workshops</h1>
+        <p class="ws-lead">Für Teams, die Fachlichkeit und Architektur zusammenbringen wollen.</p>
+        <div class="ws-actions">
+          <MailLink
+            address={SITE.workshopMail}
+            subject="Anfrage Workshop"
+            label="Workshop anfragen"
+            fallback="#anfrage"
+            class="ws-btn ws-btn--gold"
+          />
+          <a class="ws-btn ws-btn--line" href="#anfrage">
+            So läuft eine Anfrage
+          </a>
+        </div>
+      </div>
+      <Me bubble={BUBBLES.workshops} class="me" />
     </div>
-  </div>
-  <div class="cards">
-    {workshops.map((w) => (
-      <WorkshopCard entry={w} />
-    ))}
-  </div>
-  <WorkshopProvider />
-</IslandPage>
+  </section>
+
+  <section class="ws-sec--tight" aria-labelledby="angebot-h">
+    <div class="ws-wrap">
+      <div class="ws-sec-head">
+        <h2 id="angebot-h" class="ws-scribble">
+          {count}, ein roter Faden
+        </h2>
+        <p>Fachlichkeit verstehen, sauber in Code bringen, im Netz verteilen. Jeder Workshop steht für sich.</p>
+      </div>
+      <ul role="list" class="ws-cards">
+        {workshops.map((w) => (
+          <WorkshopCard entry={w} />
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ws-sec" aria-labelledby="ablauf-h">
+    <div class="ws-wrap">
+      <div class="ws-sec-head">
+        <h2 id="ablauf-h" class="ws-scribble">
+          So arbeite ich
+        </h2>
+        <p class="wk-lead">
+          <span>Von der ersten Mail bis zur vollen Wand.</span>{' '}
+          <span>Kleine Gruppe, wenig Folien, viel Raum für Fragen aus deinem Projektalltag.</span>
+        </p>
+      </div>
+      <ol role="list" class="ws-flow">
+        {FLOW.map((s, i) => (
+          <li>
+            <span class="ws-step" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div class="ws-flow__card" style={s.c ? `--c:${s.c}` : undefined}>
+              <h3>
+                {s.title} {s.when && <span class="ws-flow__when">{s.when}</span>}
+              </h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Contact heading="Lust auf einen Workshop?" subject="Anfrage Workshop" />
+</SiteLayout>
+
+<style>
+  /* Breit: jeder Satz eine Zeile, damit kein einzelnes Wort allein umbricht; schmal fließt der Text */
+  @container ws (min-width: 720px) {
+    .wk-lead span {
+      display: block;
+    }
+  }
+  .ws-hero__grid > :global(.me) {
+    align-self: end;
+  }
+</style>

@@ -1,6 +1,6 @@
 # TODO
 
-Stand nach dem vollständigen Review (Inhalt und Code) vom November 2026. Erledigtes ist abgehakt.
+Stand nach dem vollständigen Review (Inhalt und Code) vom November 2026. Erledigtes ist abgehakt. Seit dem 30. November 2026 gilt das Werkstatt-Design; Punkte zur Insel (Figur, Kisten, Brücken) sind Geschichte und stehen nur noch zur Nachvollziehbarkeit hier.
 
 ## Erledigt
 
@@ -135,10 +135,14 @@ Die Seite wirbt mit Spec-Driven, Guard-Gates, ArchUnit und BDD. Beim Review war 
 
 ## Später
 
-- [ ] **Werkstatt-Vorschau entscheiden** (`/redesign/`, `docs/redesign.md`): zur Hauptseite machen oder entfernen.
+- [x] **Werkstatt-Design ist die Seite** (30. November 2026): Die Vorschau unter `/redesign/` ist nach `/` gezogen, die Insel samt Figur, Zustandsmaschine und Voxel-Szene ist entfernt. Alte `/redesign/`-Adressen leiten weiter, das Vorschaubild ist neu, Impressum, Datenschutz und 404 sind im neuen Design.
+- [ ] **Blog in die Navigation**, sobald er überarbeitet ist (heute nur unter `/blog/` erreichbar, siehe `docs/specs/navigation.md`, N3). Dabei die Sprechblase `BUBBLES.blog` („Früher bin ich hier runtergefallen.“) prüfen: Sie spielt auf den Sturz der Figur auf der Insel an.
+- [ ] `LICENSE` nennt als Beispiel für die Figur noch `src/data/avatar.ts` (gelöscht); passender wäre das Foto `src/assets/lars-avatar.webp`. Rechtstext, deshalb nicht ohne Lars geändert.
+- [ ] **Bald-Karte** für Workshop-Entwürfe? Der Entwurf zeigt „DDD für Nicht-Techniker:innen“ als „Bald“-Karte; Entwürfe haben heute keine Seite und keine Karte.
+- [ ] Dunkelmodus folgt nur dem System; einen Schalter gibt es nicht (die Tokens für `data-theme` sind in `werkstatt.css` vorbereitet).
 
 - [ ] Content-Security-Policy (Astro bringt sie mit, passt zu DevSecOps).
-- [ ] Druckansicht ohne Himmel und Insel.
+- [x] Druckansicht: ohne Navigation, Fuß und Player, Zettel flach (`werkstatt.css`, 25.).
 - [ ] Copyright-Jahr wird beim Build eingefroren. Wird die Seite länger nicht gebaut, steht das alte Jahr.
 
 ## Blog
@@ -151,8 +155,8 @@ Die Seite wirbt mit Spec-Driven, Guard-Gates, ArchUnit und BDD. Beim Review war 
 - [ ] Themenseiten `/blog/tag/<tag>/` (unter drei Posts `noindex`); dann werden die Themen unter dem Post zu Links.
 - [ ] Feeds je Spur und je Serie.
 - [ ] Prolog „Wer hier früher klickte, fiel ins Leere“ als Notiz.
-- [ ] Die Kiste der Serie und der Pilz-Ausgang heißen beide „Mitwachsen“. In der schmalen Ansicht stehen sie nebeneinander, unterschieden nur durch ↗ (für Screenreader „– eigene Seite: mitwachsen-spiele.de“). Entscheiden, ob `short` der Serie anders heißen soll.
-- [ ] Zweite Serie: Am Blog gibt es einen Kisten-Platz. Vorher einen zweiten Platz in `CHILD_SLOTS` suchen und im Browser ansehen (Etiketten prüft kein Test).
+- [x] ~~Die Kiste der Serie und der Pilz-Ausgang heißen beide „Mitwachsen“.~~ Entfällt mit der Insel; die Pilz-Tür nennt für Screenreader die Domain.
+- [x] ~~Zweite Serie: Am Blog gibt es einen Kisten-Platz.~~ Entfällt mit der Insel.
 - [ ] Kommentare (giscus) unter Posts, erst mit dem Abschnitt in der Datenschutzerklärung.
 - [ ] Kopieren-Knopf an Code-Blöcken: per JavaScript einfügen, delegiert, ins 32-KB-Budget einrechnen.
 - [ ] Negativkontrolle für die Kommentarfarbe im Code: Teil 1 hat keinen Kommentar im Code-Block, axe misst die Farbe also noch nicht. Beim ersten Post mit Code-Kommentar nachholen.

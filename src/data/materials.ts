@@ -1,10 +1,12 @@
-// Materialien: Jedes steht für ein Thema und hat überall dieselbe Farbe – auf Karten, Kisten und Werkzeugkisten.
-// Einzige Quelle für Block, Icon- und Play-Farbe. Flächen, Slots und Rahmen braucht nur CSS: tokens.css.
+// Materialien: Jedes steht für ein Thema und hat überall dieselbe Farbe – auf Zetteln, Karten, Werkzeugkisten und
+// Videos. Holz (hw) = Architektur, Metall (ops) = DevOps und Infrastruktur, Kristall (ki) = KI und Event Storming,
+// Gras (gr) = Testing. Sichtbar ist nur das Thema (`topic`), nie der Materialname.
+// Einzige Quelle für Thema und Play-Farbe; Flächen, Ränder und Zettelfarben stehen in werkstatt.css (5. Materialien).
 export const MATERIALS = {
-  hw: { name: 'Holz', theme: 'Handwerk, Architektur', block: 'crate', icon: '#a0703f', play: '#f0a531' },
-  ops: { name: 'Metall', theme: 'DevOps, Infrastruktur', block: 'metal', icon: '#7d8ea3', play: '#6b9bff' },
-  ki: { name: 'Kristall', theme: 'KI, Event Storming', block: 'crystal', icon: '#b48cf0', play: '#b48cf0' },
-  gr: { name: 'Gras', theme: 'Testing', block: 'grass', icon: undefined, play: '#6cc46f' }, // Grasblock ist nicht getönt
+  hw: { topic: 'Architektur', play: '#f0a531' },
+  ops: { topic: 'DevOps und Infrastruktur', play: '#6b9bff' },
+  ki: { topic: 'KI und Event Storming', play: '#b48cf0' },
+  gr: { topic: 'Testing', play: '#6cc46f' },
 } as const;
 
 export type Material = keyof typeof MATERIALS;

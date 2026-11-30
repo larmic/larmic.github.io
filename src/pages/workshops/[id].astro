@@ -1,11 +1,18 @@
 ---
+// Seite eines Workshops (nur veröffentlichte, loadWorkshops()).
+// Quelle ist das Markdown des Workshops: Text, Listen und Fotos kommen aus <Content />, handgemacht ist nur das Motiv.
+// Listen im Markdown erscheinen als Zettel, Fakten bleiben gerade (Regel aus dem Entwurf).
 import { render } from 'astro:content';
 import { loadWorkshops } from '../../data/content';
-import IslandPage from '../../layouts/IslandPage.astro';
-import VoxelIcon from '../../components/VoxelIcon.astro';
-import WorkshopFacts from '../../components/WorkshopFacts.astro';
-import WorkshopProvider from '../../components/WorkshopProvider.astro';
-import { MATERIALS } from '../../data/materials';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Motif from '../../components/Motif.astro';
+import WorkshopFacts from '../../components/workshops/WorkshopFacts.astro';
+import MailLink from '../../components/MailLink.astro';
+import Contact from '../../components/workshops/Contact.astro';
+import WorkshopMarkdown from '../../components/workshops/WorkshopMarkdown.astro';
+import { matClass } from '../../components/ws';
+import { SITE } from '../../data/site';
 import { courseLd } from '../../data/structured-data';
 
 export async function getStaticPaths() {
@@ -13,38 +20,227 @@ export async function getStaticPaths() {
   return workshops.map((w) => ({ params: { id: w.id }, props: { w } }));
 }
 const { w } = Astro.props;
+const d = w.data;
 const { Content } = await render(w);
-const m = MATERIALS[w.data.material];
+const subject = `Workshop: ${d.short}`;
 ---
 
-<IslandPage
-  title={`${w.data.short} – Workshop`}
-  description={w.data.teaser}
-  rest={`workshops/${w.id}`}
-  jsonLd={courseLd(w)}
-  cta={{ label: 'Workshop anfragen', subject: `Workshop: ${w.data.short}` }}
->
-  <div class="panel-head">
-    <VoxelIcon block={m.block} color={m.icon} size={64} />
-    <div>
-      <h1>{w.data.title}</h1>
-      <p>{w.data.teaser}</p>
+<SiteLayout title={`${d.short} – Workshop`} description={d.teaser} section="workshops" jsonLd={courseLd(w)}>
+  <section class:list={['ws-hero', 'ws-hero--page', matClass(d.material)]} aria-labelledby="workshop-h">
+    <div class="ws-wrap">
+      <Crumbs
+        items={[{ label: 'Start', href: '/' }, { label: 'Workshops', href: '/workshops/' }, { label: d.short }]}
+      />
+      <div class="ws-hero__grid">
+        <div>
+          <p class="ws-kicker">Workshop · {d.duration}</p>
+          <h1 id="workshop-h">{d.title}</h1>
+          <p class="ws-lead">{d.teaser}</p>
+          <div class="ws-actions">
+            <MailLink
+              address={SITE.workshopMail}
+              subject={subject}
+              label="Workshop anfragen"
+              fallback="#anfrage"
+              class="ws-btn ws-btn--gold"
+            />
+            <a class="ws-btn ws-btn--line" href="/workshops/">
+              Alle Workshops
+            </a>
+          </div>
+        </div>
+        <Motif id={w.id} material={d.material} title={d.short} short={d.teaser} variant="hero" />
+      </div>
     </div>
+  </section>
+
+  <section class="ws-sec--tight" aria-labelledby="facts-h">
+    <div class="ws-wrap ws-stack">
+      <h2 id="facts-h" class="ws-sr">
+        Eckdaten
+      </h2>
+      <WorkshopFacts data={d} />
+      {d.claim && <p class:list={['ws-claim', matClass(d.material)]}>{d.claim}</p>}
+    </div>
+  </section>
+
+  <section class="ws-sec" aria-labelledby="worum-h">
+    <div class="ws-wrap">
+      <div class="ws-prose md">
+        <h2 id="worum-h">Worum es geht</h2>
+        <WorkshopMarkdown>
+          <Content />
+        </WorkshopMarkdown>
+        {d.link && (
+          <p>
+            <a class="ws-btn ws-btn--line" href={d.link}>
+              {d.linkLabel ?? 'Mehr erfahren'}
+            </a>
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <Contact heading="Lust auf diesen Workshop?" subject={subject} />
+
+  <div class="ws-wrap back">
+    <a class="ws-btn ws-btn--line" href="/workshops/">
+      <span class="ws-arr" aria-hidden="true">
+        ←
+      </span>{' '}
+      Alle Workshops
+    </a>
   </div>
-  <WorkshopFacts data={w.data} />
-  {w.data.claim && <p class={`claim pxsm th-${w.data.material}`}>{w.data.claim}</p>}
-  <div class="prose">
-    <Content />
-    {w.data.link && (
-      <p>
-        <a class="pxbtn small" href={w.data.link}>
-          {w.data.linkLabel ?? 'Mehr erfahren'}
-        </a>
-      </p>
-    )}
-  </div>
-  <WorkshopProvider subject={`Workshop: ${w.data.short}`} />
-  <a class="backlink" href="/workshops/">
-    Alle Workshops
-  </a>
-</IslandPage>
+</SiteLayout>
+
+<style>
+  .back {
+    margin-top: 32px;
+  }
+  /* Volle Breite für Zettel und Foto, Fließtext behält sein Maß */
+  .ws-prose.md {
+    max-width: none;
+  }
+  .ws-prose.md > :global(*:not(ul)) {
+    max-width: var(--ws-measure);
+  }
+  .ws-prose.md > :global(p:has(> img)) {
+    max-width: 100%;
+  }
+  /* Rundung und Schatten kommen aus werkstatt.css (27. Gerendertes Markdown) */
+  .ws-prose.md > :global(p > img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Fotos (allein oder Zeile für Zeile im selben Absatz) sind Abzüge an der Wand: Papierrand, Nadel, leicht gedreht.
+     Ab 880 px stehen sie rechts neben dem Einstieg und sind beim Öffnen der Seite sichtbar; alles danach läuft wieder
+     über die ganze Breite. Mehrere Fotos werden übereinander geheftet und aufgefächert, jedes bleibt ohne Hover gut
+     sichtbar (Touch hat kein Hover); Hover oder Tippen holt eines nach vorn. Kein automatischer Wechsel.
+     Schmal stehen die Fotos untereinander. Breiten passen zu den sizes in WorkshopMarkdown.astro. */
+  .ws-prose.md > :global(p:has(> img)) {
+    margin-block: 1.6em;
+    padding-inline: 6px;
+  }
+  .ws-prose.md > :global(p:has(> img + img)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .ws-prose.md > :global(p > img) {
+    box-sizing: border-box;
+    /* Fotoabzug: Rand aus Papier, die Nadel liegt im oberen Rand */
+    padding: 22px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 11px, var(--ws-marker) 0 5px, transparent 5.5px) no-repeat,
+      var(--n-paper);
+    border-radius: 2px;
+    box-shadow: var(--ws-note-shadow);
+    rotate: -1.2deg;
+  }
+  .ws-prose.md > :global(p > img:nth-of-type(even)) {
+    rotate: 1deg;
+  }
+  @container ws (min-width: 720px) {
+    .ws-prose.md > :global(p:has(> img + img)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      align-items: start;
+      padding-bottom: 40px;
+    }
+    .ws-prose.md > :global(p:has(> img + img) > img) {
+      grid-row: 1;
+      grid-column: 1 / span 2;
+      position: relative;
+      z-index: 1;
+      cursor: zoom-in;
+    }
+    .ws-prose.md > :global(p:has(> img + img) > img:nth-of-type(even)) {
+      grid-column: 2 / span 2;
+      margin-top: 40px;
+      z-index: 2;
+    }
+    .ws-prose.md > :global(p:has(> img + img) > img:is(:hover, :active)) {
+      z-index: 3;
+      rotate: 0deg;
+      cursor: default;
+    }
+  }
+  @container ws (min-width: 880px) {
+    .ws-prose.md:has(> p > img) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      column-gap: 40px;
+      align-items: start;
+    }
+    .ws-prose.md:has(> p > img) > :global(*) {
+      grid-column: 1 / -1;
+    }
+    .ws-prose.md > :global(:has(~ p > img)) {
+      grid-column: 1;
+    }
+    .ws-prose.md > :global(p:has(> img)) {
+      grid-column: 2;
+      /* über alle Zeilen des Einstiegs; leere Zeilen haben keine Höhe, weil der Abstand per margin entsteht */
+      grid-row: 1 / span 40;
+      margin-top: 2.4em;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-prose.md > :global(p:has(> img + img) > img) {
+      transition:
+        rotate 0.2s ease,
+        translate 0.2s ease;
+    }
+    @container ws (min-width: 720px) {
+      .ws-prose.md > :global(p:has(> img + img) > img:is(:hover, :active)) {
+        translate: 0 -4px;
+      }
+    }
+  }
+  /* Listen im Markdown als Zettel-Gruppe (wie .ws-notes im Entwurf): gerade, Farbe wechselt, Text bleibt Liste */
+  .ws-prose.md > :global(ul) {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container ws (min-width: 560px) {
+    .ws-prose.md > :global(ul) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container ws (min-width: 880px) {
+    .ws-prose.md > :global(ul) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ws-prose.md > :global(ul > li) {
+    margin: 0;
+    background: var(--nc, var(--n-event));
+    color: var(--ws-note-ink);
+    border-radius: 2px;
+    box-shadow: var(--ws-note-shadow);
+    padding: 12px 14px 16px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .ws-prose.md > :global(ul > li::marker) {
+    content: none;
+  }
+  .ws-prose.md > :global(ul > li a) {
+    color: var(--ws-note-ink);
+  }
+  .ws-prose.md > :global(ul > li:nth-child(4n + 2)) {
+    --nc: var(--n-cmd);
+  }
+  .ws-prose.md > :global(ul > li:nth-child(4n + 3)) {
+    --nc: var(--n-actor);
+  }
+  .ws-prose.md > :global(ul > li:nth-child(4n + 4)) {
+    --nc: var(--n-policy);
+  }
+</style>

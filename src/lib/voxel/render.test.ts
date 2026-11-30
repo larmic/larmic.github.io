@@ -42,7 +42,7 @@ describe('gridSvg', () => {
     expect(cov.get('#222222')).toEqual(new Set(['1,0', '0,1']));
   });
 
-  it('lässt Pixel ohne Palette durchsichtig (Überlagerungen wie Bart und Brille)', () => {
+  it('lässt Pixel ohne Palette durchsichtig (Überlagerungen)', () => {
     const cov = coverage(gridSvg(['.x.', '...'], { x: [['#123456', 1]] }), 3, 2);
     expect([...cov.keys()]).toEqual(['#123456']);
     expect(cov.get('#123456')).toEqual(new Set(['1,0']));

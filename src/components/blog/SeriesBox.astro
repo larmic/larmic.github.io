@@ -1,0 +1,45 @@
+---
+// Die aktuelle Serie auf der Blog-Übersicht: Kristall-Tafel mit Stand, Fortschritt und Einstieg.
+// Verlinkt werden nur veröffentlichte Teile; geplante Teile erscheinen nur als leere Kästchen.
+import type { SeriesView } from '../../data/blog';
+import Progress from './Progress.astro';
+
+interface Props {
+  series: SeriesView;
+}
+const { series } = Astro.props;
+const { entry, posts, status } = series;
+const parts = entry.data.parts;
+const first = posts[0];
+const latest = posts.at(-1);
+---
+
+<section class="ws-series" aria-labelledby="serie-titel">
+  <p class="ws-kicker">
+    {status === 'läuft' ? 'Aktuelle Serie' : 'Serie'} · {status}, Teil {posts.length} von {parts}
+  </p>
+  <h2 id="serie-titel">{entry.data.title}</h2>
+  <p>{entry.data.teaser}</p>
+  <Progress parts={parts} done={posts.length} />
+  <div class="ws-actions">
+    {first && latest && first.id !== latest.id ? (
+      <>
+        <a class="ws-btn ws-btn--gold" href={`/blog/${first.id}/`}>
+          Von vorn lesen
+        </a>
+        <a class="ws-btn ws-btn--line" href={`/blog/${latest.id}/`}>
+          Neuester Teil
+        </a>
+      </>
+    ) : (
+      first && (
+        <a class="ws-btn ws-btn--gold" href={`/blog/${first.id}/`}>
+          Teil {first.data.part} lesen
+        </a>
+      )
+    )}
+    <a class="ws-btn ws-btn--line" href={`/blog/serie/${entry.id}/`}>
+      Zur Serie
+    </a>
+  </div>
+</section>

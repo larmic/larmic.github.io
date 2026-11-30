@@ -1,33 +1,61 @@
 ---
-import '../../styles/blog.css';
-import IslandPage from '../../layouts/IslandPage.astro';
-import VoxelIcon from '../../components/VoxelIcon.astro';
-import SeriesBox from '../../components/SeriesBox.astro';
-import PostList from '../../components/PostList.astro';
-import { loadBlog, restFor } from '../../data/blog';
+// Blog: unter /blog/ erreichbar, aber bewusst nicht in der Navigation und außerhalb des Blogs nirgends verlinkt.
+// Posts und Serien nur über loadBlog(), kein eigenes JavaScript.
+import '../../styles/werkstatt-blog.css';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Me from '../../components/Me.astro';
+import SeriesBox from '../../components/blog/SeriesBox.astro';
+import PostList from '../../components/blog/PostList.astro';
+import { loadBlog } from '../../data/blog';
+import { BUBBLES } from '../../data/site';
 
 const { posts, series } = await loadBlog();
 // Oben steht die Serie, die noch läuft; ist keine offen, die zuletzt angelegte
 const current = series.find((s) => s.status === 'läuft') ?? series.at(-1);
 ---
 
-<IslandPage
+<SiteLayout
   title="Blog"
   description="Notizen eines Architekten, der nebenbei Vater ist: KI mit Leitplanken, Guards, Testing und ein Spiel für einen Dreijährigen."
-  rest={restFor()}
+  section="blog"
 >
   <link slot="head" rel="alternate" type="application/rss+xml" title="larmic.de – Blog" href="/blog/rss.xml" />
-  <div class="panel-head">
-    <VoxelIcon block="shelf" size={64} />
-    <div>
-      <h1>Blog</h1>
-      <p>Notizen eines Architekten, der nebenbei Vater ist.</p>
+  <section class="ws-hero ws-hero--page">
+    <div class="ws-wrap ws-hero__grid">
+      <div>
+        <svg class="ws-hero__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8h38M5 26h38M5 44h38M7 8v36M41 8v36"></path>
+            <path d="M12 25V13M17 25V11M22 25V15M27 43V31M33 43l-4-10"></path>
+          </g>
+        </svg>
+        <h1>Blog</h1>
+        <p class="ws-lead">Notizen eines Architekten, der nebenbei Vater ist.</p>
+      </div>
+      <Me bubble={BUBBLES.blog} class="bl-me" />
     </div>
+  </section>
+
+  <div class="ws-wrap">
+    {current && <SeriesBox series={current} />}
+    <section class="ws-sec" aria-labelledby="alle-posts">
+      <h2 id="alle-posts" class="ws-scribble">
+        Alle Posts
+      </h2>
+      {posts.length > 0 ? <PostList posts={posts} series={series} /> : <p>Hier steht bald der erste Post.</p>}
+      <p class="bl-feed">
+        <a href="/blog/rss.xml">Feed abonnieren</a>
+      </p>
+    </section>
   </div>
-  {current && <SeriesBox series={current} />}
-  <h2 class="blog-h2">Alle Posts</h2>
-  {posts.length > 0 ? <PostList posts={posts} series={series} /> : <p>Hier steht bald der erste Post.</p>}
-  <p class="feed">
-    <a href="/blog/rss.xml">Feed abonnieren</a>
-  </p>
-</IslandPage>
+</SiteLayout>
+
+<style>
+  .ws :global(.bl-me) {
+    margin-top: 20px;
+  }
+  .bl-feed {
+    margin-top: 18px;
+    font-weight: 700;
+  }
+</style>

@@ -7,7 +7,7 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.category && GISCU
 
 {enabled && (
   <section
-    class="entry pxsm th-hw comments"
+    class="comments"
     aria-labelledby="h-comments"
     data-repo={GISCUS.repo}
     data-repo-id={GISCUS.repoId}
@@ -19,14 +19,14 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.category && GISCU
       <p>
         Die Kommentare liegen in GitHub Discussions. Beim Laden wird eine Verbindung zu giscus.app und GitHub aufgebaut.
       </p>
-      <button type="button" class="pxbtn small">
+      <button type="button" class="ws-btn ws-btn--line">
         Kommentare laden
       </button>
     </div>
   </section>
 )}
 <script>
-  // Ein Handler für alle Kommentarbereiche, auch nach einem Seitenwechsel ohne Neuladen
+  // Ein Handler für alle Kommentarbereiche, über document delegiert
   document.addEventListener('click', (e) => {
     const sec = (e.target as Element).closest<HTMLElement>('.comments');
     if (!sec || !(e.target as Element).closest('.giscus-slot button')) return;
@@ -56,3 +56,16 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.category && GISCU
     slot.append(target, s);
   });
 </script>
+
+<style>
+  .comments {
+    margin-top: 32px;
+    padding: 20px;
+    background: var(--ws-surface);
+    border: 1px solid var(--ws-line);
+    border-radius: var(--ws-radius);
+  }
+  .giscus-slot p {
+    margin: 10px 0 14px;
+  }
+</style>

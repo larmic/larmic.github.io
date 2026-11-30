@@ -1,0 +1,24 @@
+---
+// Gerendertes Markdown einer Workshop-Seite. Das Markdown bleibt die einzige Quelle, hier wird es nur angepasst:
+// Listen erscheinen als Zettel ohne Aufzählungszeichen; role="list", damit Safari/VoiceOver sie weiter als Liste
+// ansagt (WebKit nimmt Listen mit list-style: none die Rolle).
+// Fotos bekommen die Breite, in der die Workshop-Seite sie zeigt. Astro schreibt für Markdown-Bilder
+// sizes="(min-width: 1600px) 1600px, 100vw", der Browser lüde auf dem Desktop also die 1600-px-Variante.
+
+// Fotos stehen ab 880 px in der rechten Spalte (höchstens ~480 px; mehrere aufgefächert, je ~2/3 davon), zwischen
+// 720 und 880 px mehrere aufgefächert über die ganze Breite, darunter über die ganze Breite.
+// Muss zum Raster in src/pages/workshops/[id].astro passen.
+const SIZES_ONE = '(min-width: 880px) 480px, 100vw';
+const SIZES_MANY = '(min-width: 880px) 340px, (min-width: 720px) 720px, 100vw';
+const PHOTO_PARAGRAPH = /<p>((?:\s*<img\b[^>]*>)+)\s*<\/p>/g;
+const photoSizes = (html: string) =>
+  html.replace(PHOTO_PARAGRAPH, (p, imgs: string) => {
+    const sizes = (imgs.match(/<img\b/g) ?? []).length > 1 ? SIZES_MANY : SIZES_ONE;
+    return p.replace(/\ssizes="[^"]*"/g, ` sizes="${sizes}"`);
+  });
+
+const html = await Astro.slots.render('default');
+const out = photoSizes(html.replaceAll('<ul>', '<ul role="list">'));
+---
+
+<Fragment set:html={out} />

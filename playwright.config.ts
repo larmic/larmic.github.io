@@ -1,5 +1,6 @@
-// Smoke-Test im Browser (Guard-Gate nach dem Build): Die fertige Seite aus dist/ wird ausgeliefert und in Chromium
-// geöffnet. Prüft, was statische Gates nicht sehen: dass die Insel läuft, ohne Fehler in der Konsole.
+// Browser-Test (Guard-Gate nach dem Build): Die fertige Seite aus dist/ wird ausgeliefert und in Chromium geöffnet.
+// Prüft, was statische Gates nicht sehen: Navigation, Pilz-Tür, Mail-Links, alte Adressen, Handybreite,
+// Barrierefreiheit hell und dunkel, ohne Fehler in der Konsole (e2e/site.spec.ts).
 // Einmalig lokal: npx playwright install chromium
 import { defineConfig, devices } from '@playwright/test';
 

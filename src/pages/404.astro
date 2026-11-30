@@ -1,13 +1,34 @@
 ---
-import PlainPage from '../layouts/PlainPage.astro';
-import { figureSvg } from '../lib/voxel/figure';
-import { AVATAR } from '../data/avatar';
-const fig = figureSvg(AVATAR);
+// Nicht gefunden: ein Zettel, der von der Wand gefallen ist. Kein canonical, noindex; Links absolut, weil die Seite
+// unter jeder unbekannten Adresse ausgeliefert wird.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Note from '../components/Note.astro';
 ---
 
-<PlainPage title="Seite nicht gefunden" heading="404 – Seite nicht gefunden" noindex>
-  <div class="notfound">
-    <div class="notfound-fig" set:html={fig.svg} />
-    <p>Hier ist noch kein Block gesetzt. Zurück auf die Insel?</p>
-  </div>
-</PlainPage>
+<SiteLayout title="Seite nicht gefunden" noindex>
+  <section class="ws-hero ws-sec" aria-labelledby="nf-h">
+    <div class="ws-wrap ws-404">
+      <Note kind="hot" tilt="r3" size="lg" class="nf-note" label="404">
+        Nicht gefunden
+      </Note>
+      <h1 id="nf-h">Dieser Zettel ist von der Wand gefallen</h1>
+      <p class="ws-lead">Die Seite gibt es nicht (mehr). Vielleicht hilft einer dieser Wege weiter.</p>
+      <div class="ws-actions">
+        <a class="ws-btn ws-btn--gold" href="/">
+          Zur Startseite
+        </a>
+        <a class="ws-btn ws-btn--line" href="/workshops/">
+          Workshops ansehen
+        </a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  /* Am Boden der Tafel gelandet: schräg, etwas abgerückt */
+  .ws-404 :global(.nf-note) {
+    rotate: 8deg;
+    margin: 8px 0 12px 12px;
+  }
+</style>

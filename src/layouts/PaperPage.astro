@@ -1,0 +1,26 @@
+---
+// Einfache Seiten (Impressum, Datenschutz): Brotkrumen und Überschrift auf dem Whiteboard, der Text auf einem Blatt
+// Papier, das mit Klebeband an der Tafel hängt (.ws-paper, werkstatt.css 24.). Kein Punkt der Navigation ist aktiv.
+import SiteLayout from './SiteLayout.astro';
+import Crumbs from '../components/Crumbs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<SiteLayout title={title} description={description}>
+  <section class="ws-hero ws-hero--page" aria-labelledby="seite-h">
+    <div class="ws-wrap">
+      <Crumbs items={[{ label: 'Start', href: '/' }, { label: title }]} />
+      <h1 id="seite-h">{title}</h1>
+    </div>
+  </section>
+  <div class="ws-wrap">
+    <article class="ws-paper ws-prose" aria-labelledby="seite-h">
+      <slot />
+    </article>
+  </div>
+</SiteLayout>

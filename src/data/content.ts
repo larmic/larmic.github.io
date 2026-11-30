@@ -1,4 +1,4 @@
-// Workshops und Videos aus den Inhalten: einziger Zugang für Seiten und Insel (wie loadBlog() für den Blog),
+// Workshops und Videos aus den Inhalten: einziger Zugang für die Seiten (wie loadBlog() für den Blog),
 // damit die Entwurfsregel und die Reihenfolge an einer Stelle stehen.
 import { getCollection, type CollectionEntry } from 'astro:content';
 

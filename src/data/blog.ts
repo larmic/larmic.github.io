@@ -1,10 +1,9 @@
-// Der Blog aus den Inhalten: einziger Zugang zu Posts und Serien. Seiten, Feed und Insel fragen nur hier,
+// Der Blog aus den Inhalten: einziger Zugang zu Posts und Serien. Seiten und Feed fragen nur hier,
 // damit Entwürfe nirgends erscheinen und die Guards (Slugs, Serien, Lesezeit) bei jedem Build laufen.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { assemble, type SeriesStatus } from '../lib/blog/posts';
 import { countWords, readingMinutes } from '../lib/blog/reading-time';
 import { RESERVED_SLUGS } from './blog-taxonomy';
-import type { RestId } from './island-layout';
 
 export type Post = CollectionEntry<'posts'> & { words: number; minutes: number };
 export type SeriesView = {
@@ -55,7 +54,3 @@ export function loadBlog(): Promise<Blog> {
   cached ??= load();
   return cached;
 }
-
-/** Ruheblock einer Blog-Seite: die Kiste der Serie, wenn sie eine hat (`featured`), sonst das Regal */
-export const restFor = (series?: { id: string; featured: boolean }): RestId =>
-  series?.featured ? `blog/${series.id}` : 'blog';

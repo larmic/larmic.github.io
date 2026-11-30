@@ -1,0 +1,115 @@
+---
+// Artikel: nur veröffentlichte Posts aus loadBlog(). Querverweise sind Inhalt, keine Navigation, und zeigen nur auf
+// veröffentlichte Seiten. Kein eigenes JavaScript, noch keine Kommentare.
+import '../../styles/werkstatt-blog.css';
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Track from '../../components/Track.astro';
+import PostSide from '../../components/blog/PostSide.astro';
+import Topics from '../../components/blog/Topics.astro';
+import { loadBlog } from '../../data/blog';
+import { blogPostingLd } from '../../data/structured-data';
+import { formatDate, isoDate, neighbours } from '../../lib/blog/posts';
+
+export async function getStaticPaths() {
+  const { posts } = await loadBlog();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const d = post.data;
+const { posts, series: allSeries } = await loadBlog();
+const series = allSeries.find((s) => s.entry.id === d.series);
+const { prev, next } = series ? neighbours(series.posts, series.posts.indexOf(post)) : {};
+const counterpart = posts.find((p) => p.id === d.counterpart);
+const { Content, headings } = await render(post);
+---
+
+<SiteLayout
+  title={`${d.title} – Blog`}
+  description={d.teaser}
+  section="blog"
+  ogType="article"
+  jsonLd={blogPostingLd(post, series && { id: series.entry.id, title: series.entry.data.title })}
+>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="larmic.de – Blog" href="/blog/rss.xml" />
+  <div class="ws-wrap ws-article">
+    <article aria-labelledby="post-titel">
+      <Crumbs items={[{ label: 'Start', href: '/' }, { label: 'Blog', href: '/blog/' }, { label: d.title }]} />
+      <header class="ws-article__head">
+        {series && (
+          <a class="ws-seriesline" href={`/blog/serie/${series.entry.id}/`}>
+            {series.entry.data.short} · Teil {d.part} von {series.entry.data.parts}
+          </a>
+        )}
+        <h1 id="post-titel">{d.title}</h1>
+        {d.pattern && (
+          <p class="ws-article__pattern">
+            Muster{d.part ? ` ${d.part}` : ''}: {d.pattern.title}
+          </p>
+        )}
+        <p class="ws-meta">
+          <Track track={d.track} />
+          <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+          <span>{post.minutes} Min. Lesezeit</span>
+          <span>von Lars Michaelis</span>
+        </p>
+      </header>
+
+      <div class="ws-prose">
+        <Content />
+      </div>
+
+      {d.pattern && (
+        <aside class="ws-pattern" role="note" aria-label="Das Muster in einem Satz">
+          <span class="ws-pattern__label">Das Muster in einem Satz</span>
+          <p>{d.pattern.sentence}</p>
+        </aside>
+      )}
+      {d.confession && (
+        <aside class="ws-confession" aria-label="Kleines Geständnis">
+          <p class="ws-kicker">Kleines Geständnis</p>
+          <p>{d.confession}</p>
+        </aside>
+      )}
+
+      <div class="ws-after">
+        <section aria-labelledby="themen-h">
+          <h2 id="themen-h" class="ws-sr">
+            Themen
+          </h2>
+          <Topics tags={d.tags} />
+        </section>
+
+        <nav class="ws-next" aria-label="Weiterlesen">
+          {prev && (
+            <a href={`/blog/${prev.id}/`}>
+              <small>Vorheriger Teil</small>
+              {prev.data.title}
+            </a>
+          )}
+          {next && (
+            <a class="ws-next__fwd" href={`/blog/${next.id}/`}>
+              <small>Nächster Teil</small>
+              {next.data.title}
+            </a>
+          )}
+          {series && !prev && !next && (
+            <a href={`/blog/serie/${series.entry.id}/`}>
+              <small>Serie</small>
+              {series.entry.data.short} – alle Teile
+            </a>
+          )}
+          {!(prev && next) && (
+            <a class="ws-next__fwd" href="/blog/">
+              <small>Blog</small>
+              Alle Posts
+            </a>
+          )}
+        </nav>
+      </div>
+    </article>
+
+    <PostSide post={post} headings={headings} series={series} counterpart={counterpart} />
+  </div>
+</SiteLayout>

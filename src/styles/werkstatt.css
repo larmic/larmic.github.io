@@ -1,6 +1,6 @@
-/* Werkstatt-Design der Vorschau unter /redesign/ (siehe docs/redesign.md).
-   Übernommen aus dem freigegebenen Entwurf (werkstatt-system.css, Abschnitte 1–25; liegt nicht im Repo, siehe
-   docs/redesign.md); nur von RedesignPage.astro importiert. Die Live-Seite (Insel) nutzt tokens.css, global.css und sections.css und kennt diese Datei nicht.
+/* Werkstatt-Design von larmic.de (siehe docs/design-system.md). Übernommen aus dem freigegebenen Entwurf
+   (werkstatt-system.css, Abschnitte 1–25; Claude-Artefakt „larmic.de und Mitwachsen“), dazu Seitenrahmen (26.) und
+   gerendertes Markdown (27.). Nur SiteLayout.astro importiert die Datei.
    Seitenspezifisches CSS gehört als scoped <style> in die Seite oder Komponente, nicht hierher. */
 
 /* =====================================================================
@@ -748,18 +748,6 @@
 }
 .ws .r-r3 {
   --r: 2deg;
-}
-/* Klebestreifen */
-.ws .ws-note--tape::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 58px;
-  height: 18px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: var(--ws-tape);
-  border: 1px solid rgba(29, 40, 56, 0.08);
 }
 /* Einzelner Zettel wird nie zur Tapete */
 .ws :not(.ws-notes, .ws-timeline, .ws-ask, .ws-legend-notes) > .ws-note {
@@ -1926,7 +1914,7 @@
 .ws .ws-mail {
   font-weight: 800;
 }
-/* Sichtbare Mail-Adresse (WsMailLink): rutscht als Ganzes in die nächste Zeile, nie mit Trennstrich.
+/* Sichtbare Mail-Adresse (MailLink, auch Impressum und Datenschutz): rutscht als Ganzes in die nächste Zeile, nie mit Trennstrich.
    Nur wenn sie selbst dann nicht passt (sehr schmal), darf die Zeile vor dem „@“ enden: .ws-mail-brk bekommt
    dort ein Leerzeichen ohne Breite. Kein <wbr>, Chromium bricht dort auch in nowrap um. */
 .ws .ws-mail-addr {
@@ -2033,8 +2021,9 @@
 }
 
 /* ---------- 24. Einfache Seiten (Impressum, Datenschutz, 404) ---------- */
-/* Vorgehalten für den Umzug von Impressum, Datenschutz und 404 (docs/redesign.md, Livegang); heute ohne Seite */
+/* Impressum und Datenschutz: ein Blatt Papier, mit Klebeband an die Tafel geheftet (layouts/PaperPage.astro) */
 .ws .ws-paper {
+  position: relative;
   background: var(--ws-surface);
   border: 1px solid var(--ws-line);
   border-radius: 8px;
@@ -2046,6 +2035,18 @@
   .ws .ws-paper {
     padding: 36px 40px 40px;
   }
+}
+.ws .ws-paper::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: -2deg;
+  background: var(--ws-tape);
+  border: 1px solid var(--ws-line);
 }
 .ws .ws-address {
   font-style: normal;
@@ -2077,14 +2078,14 @@
   }
 }
 
-/* ---------- 26. Vorschau: Seitenrahmen ---------- */
+/* ---------- 26. Seitenrahmen ---------- */
 /* .ws sitzt auf <body>: kein weißer Rand und beim Überscrollen dieselbe Fläche */
 html,
 body {
   margin: 0;
 }
 /* html liegt außerhalb von .ws und kennt --ws-board nicht: Werte müssen --ws-board (Abschnitt 1/2) entsprechen,
-   ebenso die theme-color in RedesignPage.astro */
+   ebenso die theme-color in SiteLayout.astro */
 html {
   background: #f7f8f5;
 }
@@ -2103,21 +2104,6 @@ body.ws {
 }
 .ws .ws-main:focus {
   outline: none;
-}
-
-/* Hinweisbalken: dezent, keine Aktion (kein Gold) */
-.ws .ws-preview {
-  background: var(--ws-surface-2);
-  border-bottom: 1px solid var(--ws-line);
-  color: var(--ws-muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-.ws .ws-preview p {
-  padding-block: 8px;
-}
-.ws .ws-preview a {
-  font-weight: 700;
 }
 
 /* ---------- 27. Gerendertes Markdown in .ws-prose ---------- */

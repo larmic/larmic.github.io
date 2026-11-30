@@ -1,14 +1,22 @@
 // Guard-Gate nach dem Build (Teil von npm run verify): Regeln aus CLAUDE.md, die sonst nur Absprache wären.
 // – Keine externen Ressourcen ohne Klick auf irgendeiner Seite.
 // – Alte Adressen leiten an ihr Ziel weiter, und das Ziel gibt es – oder es liegt auf einer freigegebenen fremden
-//   Domain (REDIRECT_HOSTS). (Die Sprungmarken wie /#workshops prüft der Smoke-Test im Browser, e2e/smoke.spec.ts.)
+//   Domain (REDIRECT_HOSTS). (Die Sprungmarken wie /#workshops prüft der Browser-Test, e2e/site.spec.ts.)
 // – Alte Bild-Adressen der Hugo-Seite gibt es weiter (LEGACY_FILES).
-// – Keine Seite außerhalb von /redesign/ verlinkt die Werkstatt-Vorschau (docs/redesign.md).
+// – Die frühere Vorschau unter /redesign/ leitet weiter: Jede Seite von Start, Workshops, Videos und Blog hat dort
+//   ihre alte Adresse, jede Seite dort führt auf ihr Gegenstück unter /, und keine Seite verlinkt /redesign/.
 // Logik und Tests: scripts/dist.ts, scripts/dist.test.ts
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { externalResources, previewLinks, redirectProblem, redirectTarget } from './dist.ts';
+import { join, relative, sep } from 'node:path';
+import {
+  externalResources,
+  fromRedesign,
+  redesignLinks,
+  redesignPathOf,
+  redirectProblem,
+  redirectTarget,
+} from './dist.ts';
 
 const DIST = 'dist';
 /** Alte Adressen und wohin sie führen müssen */
@@ -33,12 +41,27 @@ const pageFile = (path: string) => join(DIST, path, 'index.html');
 
 const problems: string[] = [];
 const pages = pagesIn(DIST);
-const PREVIEW = join(DIST, 'redesign');
+/** Pfad einer Seite mit Schrägstrich am Ende ('dist/blog/index.html' → '/blog/'), null für 404.html & Co. */
+const pathOf = (file: string) => {
+  const rel = relative(DIST, file).split(sep).join('/');
+  return rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? `/${rel.slice(0, -'index.html'.length)}` : null;
+};
+let redesign = 0;
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
+  const path = pathOf(file);
   for (const r of externalResources(html)) problems.push(`${relative(DIST, file)}: externe Ressource ${r}`);
-  if (!file.startsWith(PREVIEW + '/'))
-    for (const l of previewLinks(html)) problems.push(`${relative(DIST, file)}: Link auf die Vorschau ${l}`);
+  for (const l of redesignLinks(html)) problems.push(`${relative(DIST, file)}: Link auf /redesign/ ${l}`);
+  if (path === null) continue;
+  const target = redirectTarget(html);
+  if (path.startsWith('/redesign/')) {
+    redesign++;
+    const problem = redirectProblem(fromRedesign(path), target, (p) => existsSync(pageFile(p)));
+    if (problem) problems.push(`alte Adresse ${path}: ${problem}`);
+    continue;
+  }
+  const old = target === null ? redesignPathOf(path) : null;
+  if (old && !existsSync(pageFile(old))) problems.push(`${path}: alte Adresse ${old} fehlt (src/pages/redesign/)`);
 }
 for (const f of LEGACY_FILES) if (!existsSync(join(DIST, f))) problems.push(`alte Adresse ${f}: Datei fehlt`);
 for (const [from, to] of LEGACY) {
@@ -57,6 +80,7 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `✓ Seiten-Gate: ${pages.length} Seiten ohne externe Ressourcen, Live-Seite ohne Links auf /redesign/, ` +
-    `${LEGACY.length} alte Adressen leiten weiter, ${LEGACY_FILES.length} alte Dateien vorhanden`,
+  `✓ Seiten-Gate: ${pages.length} Seiten ohne externe Ressourcen und ohne Links auf /redesign/, ` +
+    `${LEGACY.length} alte Adressen und ${redesign} Adressen unter /redesign/ leiten weiter, ` +
+    `${LEGACY_FILES.length} alte Dateien vorhanden`,
 );

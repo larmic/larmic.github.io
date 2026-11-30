@@ -1,10 +1,10 @@
 ---
 import MailLink from '../components/MailLink.astro';
-import PlainPage from '../layouts/PlainPage.astro';
+import PaperPage from '../layouts/PaperPage.astro';
 import { MITWACHSEN, SITE } from '../data/site';
 ---
 
-<PlainPage
+<PaperPage
   title="Datenschutz"
   description="Datenschutzerklärung von larmic.de: keine Cookies, kein Tracking, YouTube-Videos erst nach Klick."
 >
@@ -15,15 +15,15 @@ import { MITWACHSEN, SITE } from '../data/site';
   </p>
 
   <h2>Verantwortlich</h2>
-  <p>
+  <address class="ws-address">
     Lars Michaelis
     <br />
     Langwedeler Str. 3A
     <br />
     28307 Bremen
     <br />
-    E-Mail: mail[at]larmic.de
-  </p>
+    E-Mail: <span class="ws-mail-addr">mail[at]larmic.de</span>
+  </address>
 
   <h2>Hosting bei GitHub Pages</h2>
   <p>
@@ -112,4 +112,4 @@ import { MITWACHSEN, SITE } from '../data/site';
   </p>
 
   <p>Stand: November 2026</p>
-</PlainPage>
+</PaperPage>

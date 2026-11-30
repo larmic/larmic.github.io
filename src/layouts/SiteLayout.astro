@@ -1,0 +1,73 @@
+---
+// Grundgerüst jeder Seite im Werkstatt-Design: Kopfdaten (canonical, Open Graph, Twitter-Card, JSON-LD), Kopf mit
+// Navigation, Inhalt, Fuß. Schrift Nunito lokal gebündelt (keine Google-Server, nur lateinische Zeichen).
+// Kein ClientRouter: volle Seitenwechsel, Skripte laufen direkt beim Laden.
+import '@fontsource/nunito/latin-400.css';
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-800.css';
+import '../styles/werkstatt.css';
+import { ROLE, SITE } from '../data/site';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import type { Section } from '../components/ws';
+
+interface Props {
+  title?: string;
+  description?: string;
+  section?: Section; // markiert den Punkt in der Navigation
+  noindex?: boolean; // z. B. 404: nicht indexieren, kein canonical
+  jsonLd?: object; // strukturierte Daten (schema.org) für Suchmaschinen
+  ogType?: 'website' | 'article'; // Blogposts sind Artikel
+}
+const { title, description = SITE.description, section, noindex = false, jsonLd, ogType = 'website' } = Astro.props;
+// Startseite: Name und Rolle statt nur der Domain
+const fullTitle = title ? `${title} – ${SITE.title}` : `Lars Michaelis – ${ROLE}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="color-scheme" content="light dark" />
+    {/* theme-color muss --ws-board entsprechen (werkstatt.css, Abschnitt 1/2) */}
+    <meta name="theme-color" content="#f7f8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141a24" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content={`Whiteboard mit Haftnotizen und Grasblock: Lars Michaelis – ${ROLE}, larmic.de`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
+    )}
+    <slot name="head" />
+  </head>
+  <body class="ws">
+    <a class="ws-skip" href="#inhalt">
+      Zum Inhalt springen
+    </a>
+    <SiteHeader section={section} />
+    <main id="inhalt" tabindex="-1" class="ws-main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

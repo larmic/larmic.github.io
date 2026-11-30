@@ -12,8 +12,11 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,
+  // Skripte in .astro-Dateien erscheinen als virtuelle Dateien (z. B. MailLink.astro/1_1.ts). Der Typ-Dienst kennt sie
+  // nicht und bräche dort mit einem Parserfehler ab, den das Astro-Plugin verschluckt: Sie laufen ohne Typinformation.
   {
     files: ['**/*.ts'],
+    ignores: ['**/*.astro/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
   },
@@ -28,51 +31,48 @@ export default defineConfig(
     },
   },
   { files: ['**/*.test.ts', 'e2e/**'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
-  // Sperrklinke für die großen Dateien von heute: genau ihr jetziger Stand, damit sie nicht weiter wachsen.
-  // Wer eine davon verkleinert, senkt hier die Zahl (oder streicht die Zeile).
+  // Oberfläche von oben nach unten: Seiten nutzen Layouts und Komponenten, Layouts nutzen Komponenten, nie umgekehrt
   {
-    files: ['src/lib/voxel/world.ts'],
-    rules: { 'max-lines-per-function': ['error', { max: 167, skipBlankLines: true, skipComments: true }] },
+    files: ['src/layouts/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ regex: '(^|/)pages/', message: 'Layouts importieren keine Seiten.' }] },
+      ],
+    },
   },
-  { files: ['src/scripts/larmic-island.ts'], rules: { complexity: ['error', 26] } },
-  // Werkstatt-Vorschau (docs/redesign.md). dependency-cruiser liest keine .astro-Dateien, deshalb prüft ESLint die
-  // Grenzen auch hier: Die Live-Seite kennt die Vorschau nicht, die Vorschau nutzt keinen Insel-Code.
   {
-    files: ['src/**'],
-    ignores: ['src/pages/redesign/**', 'src/components/werkstatt/**', 'src/layouts/RedesignPage.astro'],
+    files: ['src/components/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [{ regex: '(^|/)(pages|layouts)/', message: 'Komponenten importieren keine Layouts oder Seiten.' }],
+        },
+      ],
+    },
+  },
+  // Browser-Code: Skripte in .astro-Dateien (MailLink, YouTube, Comments) laufen im Browser jeder Seite.
+  // Sie importieren nichts aus lib und data (Build-Code, Inhalte) und keine Node-Module; so bleibt jede Seite schlank
+  // (Bundle-Gate: höchstens 32 KB). dependency-cruiser sieht diese Skripte nicht, deshalb prüft es ESLint. Steht nach den
+  // Regeln für Komponenten, weil in Flat Config der letzte Block mit derselben Regel gilt.
+  {
+    files: ['src/**/*.astro/*.ts', 'src/**/*.astro/*.js'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              regex: '(^|/)(werkstatt(/|[^/]*\\.css$)|RedesignPage\\.astro$|redesign/)',
-              message: 'Die Live-Seite kennt die Werkstatt-Vorschau nicht (live-site-knows-no-preview).',
+              regex: '(^|/)(lib|data)/|^node:|^sharp$|^astro:',
+              message: 'Browser-Skripte bleiben schlank: nichts aus lib, data, Node, sharp oder astro:* importieren.',
             },
           ],
         },
       ],
     },
   },
-  // Vorschau: kein Insel-Code
-  {
-    files: ['src/pages/redesign/**', 'src/components/werkstatt/**', 'src/layouts/RedesignPage.astro'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex:
-                '(^|/)(layouts/(BaseLayout|IslandPage|PlainPage)|(Island|SiteHeader|SiteFooter|NameTiles|Clouds|SubHero|MailLink)\\.astro$|scripts/|styles/(global|sections|tokens|blog)\\.css$)',
-              message: 'Die Vorschau nutzt keinen Insel-Code (preview-without-island); Mail-Links über WsMailLink.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-  // Inhalte nur über die Lader: Sie filtern Entwürfe und sortieren an einer Stelle (Live-Seite und Vorschau)
+  // Inhalte nur über die Lader: Sie filtern Entwürfe und sortieren an einer Stelle
   {
     files: ['src/**'],
     ignores: ['src/data/blog.ts', 'src/data/content.ts'],

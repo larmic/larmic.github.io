@@ -82,7 +82,6 @@ const series = defineCollection({
     teaser: z.string().max(160),
     material,
     parts: z.number().int().positive(), // geplante Länge; der Status „läuft“ oder „abgeschlossen“ ergibt sich daraus
-    featured: z.boolean().default(true), // eigene Kiste auf der Insel
   }),
 });
 

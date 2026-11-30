@@ -1,13 +1,13 @@
 ---
-import PlainPage from '../layouts/PlainPage.astro';
+import PaperPage from '../layouts/PaperPage.astro';
 ---
 
-<PlainPage
+<PaperPage
   title="Impressum"
   description="Impressum von larmic.de: Anbieter nach § 5 DDG und inhaltlich Verantwortlicher nach § 18 Abs. 2 MStV."
 >
   <p>Angaben gemäß § 5 DDG, auch für mitwachsen-spiele.de samt Subdomains</p>
-  <p>
+  <address class="ws-address">
     Lars Michaelis
     <br />
     Langwedeler Str. 3A
@@ -16,14 +16,14 @@ import PlainPage from '../layouts/PlainPage.astro';
     <br />
     Telefon: 0421 163 40 70
     <br />
-    E-Mail: mail[at]larmic.de
-  </p>
-  <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
-  <p>
+    E-Mail: <span class="ws-mail-addr">mail[at]larmic.de</span>
+  </address>
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <address class="ws-address">
     Lars Michaelis
     <br />
     Langwedeler Str. 3A
     <br />
     28307 Bremen
-  </p>
-</PlainPage>
+  </address>
+</PaperPage>

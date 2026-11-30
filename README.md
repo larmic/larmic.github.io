@@ -1,8 +1,10 @@
 # larmic.de
 
-Persönliche Website von Lars Michaelis im Voxel-Stil „Inselwelt“. Gebaut mit [Astro](https://astro.build), ausgeliefert als statische Seite über GitHub Pages.
+Persönliche Website von Lars Michaelis im Werkstatt-Design: ein Whiteboard mit Haftnotizen, Filzstift-Skizzen und einer Werkzeugwand, hell und dunkel. Gebaut mit [Astro](https://astro.build), ausgeliefert als statische Seite über GitHub Pages.
 
-Auf jeder Seite schwebt oben eine Voxel-Insel: Sie ist die einzige Navigation. Die Figur steht auf dem Block der Seite, die gerade angezeigt wird. Zeigst du auf einen anderen Block, baut sie eine Brücke dorthin; Workshops, Videos und Blog-Serien haben eigene Kisten, die beim Öffnen des Bereichs aufpoppen. Zum Blog führt eine Brücke aus zwei Blöcken zum Bücherregal; früher fiel die Figur dort ins Leere. Der Fliegenpilz „Mitwachsen ↗“ führt im selben Tab auf [www.mitwachsen-spiele.de](https://www.mitwachsen-spiele.de/), die eigene Seite meines Kinderspiels; das Spiel „Weltenbummler“ lebt in der Organisation `mitwachsen-spiele` unter https://weltenbummler.mitwachsen-spiele.de/.
+Oben steht eine schlichte Navigation (Start, Workshops, Videos). Jeder Workshop hat eine eigene Skizze als Motiv. Die gestrichelte Pilz-Tür „Mitwachsen ↗“ in Kopf und Fuß führt im selben Tab auf [www.mitwachsen-spiele.de](https://www.mitwachsen-spiele.de/), die eigene Seite meines Kinderspiels; das Spiel „Weltenbummler“ lebt in der Organisation `mitwachsen-spiele` unter https://weltenbummler.mitwachsen-spiele.de/. Der Blog ist unter [/blog/](https://larmic.de/blog/) erreichbar, steht aber bewusst noch nicht in der Navigation.
+
+Bis zum 30. November 2026 war die Seite eine Voxel-Insel („Inselwelt“) mit einer laufenden Figur als Navigation; sie steckt in der Git-Historie.
 
 ## Schnellstart
 
@@ -20,13 +22,13 @@ Die Seite läuft dann unter http://localhost:4321 und lädt Änderungen sofort n
 | --- | --- |
 | `npm run dev` | Entwicklungsserver mit Live-Reload |
 | `npm run check` | Prüft Typen und Inhalts-Schemas. Läuft auch in der Pipeline als Guard-Gate |
-| `npm test` | Unit-Tests (Vitest) für Voxel-Generator, Blog-Logik und Insel, dazu die Bilder in `src/assets` (WebP, höchstens 1600 px und 300 KB, ohne EXIF), mit Mindest-Abdeckung der reinen Module (Schwellen in `vitest.config.ts`). Ebenfalls Guard-Gate |
+| `npm test` | Unit-Tests (Vitest) für Grasblock, Schrift des Vorschaubilds, Blog-Logik, strukturierte Daten und die Prüflogik der Gates, dazu die Bilder in `src/assets` (WebP, höchstens 1600 px und 300 KB, ohne EXIF), mit Mindest-Abdeckung der reinen Module (Schwellen in `vitest.config.ts`). Ebenfalls Guard-Gate |
 | `npm run lint` | ESLint für TypeScript und Astro. Guard-Gate |
 | `npm run format` / `format:check` | Prettier formatiert bzw. prüft den Code. `format:check` ist Guard-Gate |
-| `npm run arch` | Architekturregeln (dependency-cruiser, `.dependency-cruiser.cjs`): Schichten `lib` → `data` → Oberfläche, Browser-Code ohne Build-Code. Guard-Gate |
+| `npm run arch` | Architekturregeln (dependency-cruiser, `.dependency-cruiser.cjs`): Schichten `lib` → `data` → Oberfläche, `lib` ohne Astro. Guard-Gate |
 | `npm run build` | Erzeugt die fertige Seite in `dist/` |
-| `npm run verify` | Prüft die fertige Seite in `dist/`: gültiges HTML (html-validate), keine toten internen Links und Sprungmarken (linkinator), das Bundle-Gate (jede Seite höchstens 32 KB JavaScript, nirgends Three.js oder Spielcode) und das Seiten-Gate (keine externen Ressourcen ohne Klick, alte Adressen und alte Bild-Adressen bleiben, kein Link der Live-Seite auf die Vorschau). Ein zweiter linkinator-Lauf prüft die Vorschau unter `/redesign/`. Guard-Gate nach dem Build |
-| `npm run test:e2e` | Smoke-Test im Browser (Playwright, `e2e/`): Startseite und Insel samt Pilz-Ausgang, Detailseiten, Blog samt Feed, alte Adressen, ohne Fehler in der Konsole, dazu Barrierefreiheit jeder Seite nach WCAG 2.2 AA (axe-core); `e2e/redesign.spec.ts` prüft jede gebaute Seite der Vorschau. Guard-Gate nach dem Build; einmalig `npx playwright install chromium` |
+| `npm run verify` | Prüft die fertige Seite in `dist/`: gültiges HTML (html-validate), keine toten internen Links und Sprungmarken (linkinator, ab `/` und ab `/blog/`), das Bundle-Gate (jede Seite höchstens 32 KB JavaScript, nirgends Three.js oder Spielcode) und das Seiten-Gate (keine externen Ressourcen ohne Klick, alte Adressen, alte Bild-Adressen und die Adressen der früheren Vorschau unter `/redesign/` leiten weiter, kein Link auf `/redesign/`). Guard-Gate nach dem Build |
+| `npm run test:e2e` | Browser-Test (Playwright, `e2e/site.spec.ts`) jeder gebauten Seite: Kopfdaten, Navigation, Pilz-Tür, Blog nicht in der Navigation, Mail-Links, ohne JavaScript, alte Adressen, Sitemap, Feed, Vorschaubild, Handybreite 360 und 375 px, ohne Fehler in der Konsole, dazu Barrierefreiheit nach WCAG 2.2 AA hell und dunkel (axe-core). Guard-Gate nach dem Build; einmalig `npx playwright install chromium` |
 | `npm run preview` | Zeigt den gebauten Stand aus `dist/` lokal an |
 | `npm run gates` | Alle Guard-Gates in der Reihenfolge der Pipeline, inklusive Build |
 
@@ -34,56 +36,50 @@ Die Seite läuft dann unter http://localhost:4321 und lädt Änderungen sofort n
 
 ```
 src/
-  pages/              / (Über mich), /workshops/, /workshops/<id>/, /videos/, /videos/<id>/,
+  pages/              / (Start), /workshops/, /workshops/<id>/, /videos/, /videos/<id>/,
                       /blog/, /blog/<slug>/, /blog/serie/<id>/, /blog/rss.xml,
                       /impressum/, /datenschutz/, 404, dazu favicon.svg, favicon.ico, Icons, og.png, sitemap.xml
                       und die alten Bild-Adressen /workshop/<name>.png (beim Build erzeugt)
-  pages/redesign/     Vorschau des Werkstatt-Designs (noindex, nicht verlinkt), siehe docs/redesign.md
-  layouts/            BaseLayout (Kopfdaten), IslandPage (Seiten mit Insel), PlainPage (Seiten ohne Insel),
-                      RedesignPage (Vorschau)
+  pages/redesign/     nur Weiterleitungen: die Adressen der früheren Vorschau führen auf ihr Gegenstück unter /
+  layouts/            SiteLayout (Kopfdaten, Kopf, Fuß), PaperPage (Impressum, Datenschutz)
   content/
     workshops/        Workshops als Markdown
     videos/           Videos als Markdown (mit YouTube-ID)
     posts/            Blogposts als Markdown, Dateiname = Adresse
     series/           Blog-Serien, der Text ist das Vorwort
   content.config.ts   Schemas der Inhalte
-  components/         Astro-Komponenten (Insel, Werkzeugkisten, Karten …), werkstatt/ für die Vorschau
-  scripts/            island-state.ts – Zustandsmaschine der Figur (rein, getestet),
-                      larmic-island.ts – Web Component der Insel (DOM, Takt, Kopfblick)
-  lib/voxel/          Voxel-Generator (generisch): Blöcke, Szenen-Engine, Figur und Kopf als SVG
+  components/         Kopf, Fuß, Zettel, Motive der Workshops (motifs/), Mail-Link, Foto mit Sprechblase …,
+                      workshops/, videos/, blog/; ws.ts mit reinen Helfern (Materialklasse, Thema)
+  lib/voxel/          Grasblock (generisch): Pixel-Raster, Würfel, Favicon und App-Icons
+  lib/font/           WOFF in TTF umpacken für den Text im Vorschaubild
   lib/blog/           Blog-Logik (rein, getestet): Lesezeit, Reihenfolge, Guards über alle Posts, RSS,
                       Dateileiste über Code-Blöcken
   data/
     site.ts           Adressen, Social Links, Sprechblasen, Werkzeugkisten, Schwerpunkte, giscus
-    materials.ts      Materialien (Holz, Metall, Kristall, Gras): Block und Farben je Thema
-    island-layout.ts  die konkrete Insel: Wege, Kisten-Plätze, Baum (rein, getestet)
-    island.ts         lädt Workshops, Videos und Blog-Serien und baut daraus die Insel
+    materials.ts      Materialien (Holz, Metall, Kristall, Gras): Thema und Play-Farbe
     content.ts        lädt Workshops (ohne Entwürfe) und Videos, sortiert: einziger Zugang
-    avatar.ts         Aussehen der Figur
     blog.ts           lädt Posts und Serien: einziger Zugang, filtert Entwürfe, ruft die Guards
     blog-taxonomy.ts  Spuren (Eltern, Techniker, beide) und die geschlossene Liste der Themen
     structured-data.ts  schema.org-Daten (Person, Workshops als Course, Blogposts) für Suchmaschinen
-  styles/             tokens.css (Design-Tokens), global.css, sections.css, blog.css (nur Blog-Seiten),
-                      werkstatt.css und werkstatt-blog.css (nur Vorschau)
+  styles/             werkstatt.css (Designsystem, hell und dunkel), werkstatt-blog.css (nur Blog-Seiten)
 public/               robots.txt
-src/assets/workshops/ Workshop-Fotos als WebP (beim Build in passenden Größen ausgeliefert)
-e2e/                  Browser-Tests: smoke, a11y, redesign (Vorschau)
-docs/design-system.md Farben, Materialien, Typografie, Interaktionen
-docs/specs/insel.md   Spec der Figur auf der Insel (Regeln, Invarianten, Tests)
-docs/redesign.md      Werkstatt-Vorschau unter /redesign/: Regeln, Gates, Abbau oder Umzug
-docs/todo.md          Offene Punkte (Livegang-Checkliste, Review-Ergebnisse)
+src/assets/           Lars als Foto, Workshop-Fotos als WebP (beim Build in passenden Größen ausgeliefert)
+e2e/                  Browser-Test jeder Seite (site.spec.ts)
+docs/design-system.md Tokens, Typografie, Zettel, Motive, Materialien, Dunkelmodus
+docs/specs/navigation.md  Regeln für Navigation, Pilz-Tür, Blog und alte Adressen samt Tests
+docs/todo.md          Offene Punkte
 ```
 
 ## Inhalte pflegen
 
-**Workshop hinzufügen:** neue Datei in `src/content/workshops/`, jeder Workshop bekommt eine eigene Seite unter `/workshops/<dateiname>/` und eine Kiste an der Insel. `short` ist die Beschriftung der Kiste. An Workshops gibt es vier Plätze; ein weiterer Workshop bricht den Build mit einer Meldung ab, dann braucht es einen neuen Platz in `CHILD_SLOTS` (`src/data/island-layout.ts`).
+**Workshop hinzufügen:** neue Datei in `src/content/workshops/`, jeder Workshop bekommt eine eigene Seite unter `/workshops/<dateiname>/`, eine Karte auf `/workshops/` und einen Zettel auf der Startseite. `short` ist der kurze Titel für Karte und Zettel. Vor dem Veröffentlichen braucht er ein eigenes Motiv: Komponente unter `src/components/motifs/` anlegen und in `MOTIFS` (`src/components/Motif.astro`) eintragen; ohne steht die neutrale Ersatz-Tafel da, und der Browser-Test schlägt an.
 
 ```markdown
 ---
 title: "Langer Titel für die Workshop-Seite"
 short: "Kurzer Titel für die Karte"
 teaser: "Ein Satz für die Karte auf /workshops/ und die Seitenbeschreibung."
-material: "hw"        # hw = Holz, ops = Metall, ki = Kristall, gr = Gras
+material: "hw"        # Thema: hw = Architektur, ops = DevOps, ki = KI und Event Storming, gr = Testing
 order: 4              # Reihenfolge
 link: "https://…"     # optional: zusätzlicher Button auf der Workshop-Seite, z. B. zu Folien
 linkLabel: "…"        # optional: Beschriftung des Buttons
@@ -99,7 +95,7 @@ draft: false          # true = nicht veröffentlichen
 Beschreibung in Markdown. Eckdaten und Kontakt-Mail nicht in den Text schreiben, die Seite zeigt sie aus den Feldern.
 ```
 
-**Video hinzufügen:** neue Datei in `src/content/videos/` mit `title`, `short`, `teaser`, `material`, `order`, `youtube` (Video-ID) und optional `recording: "freitagsfruehstueck"` (Hinweis unter dem Video). Jedes Video bekommt eine eigene Seite unter `/videos/<dateiname>/` und eine Kiste an der Insel. An Videos gibt es vier Plätze.
+**Video hinzufügen:** neue Datei in `src/content/videos/` mit `title`, `short`, `teaser`, `material`, `order`, `youtube` (Video-ID) und optional `recording: "freitagsfruehstueck"` (Hinweis unter dem Video). Jedes Video bekommt eine eigene Seite unter `/videos/<dateiname>/` und eine Karte auf `/videos/`.
 
 **Blogpost hinzufügen:** neue Datei in `src/content/posts/`. Der Dateiname ist die Adresse (`/blog/<dateiname>/`) und gilt für immer, also ohne Datum und ohne Serien-Präfix. Der Post erscheint auf `/blog/`, im Feed `/blog/rss.xml` und, als Serienteil, auf der Seite der Serie.
 
@@ -131,7 +127,7 @@ Text in Markdown, Zwischenüberschriften mit `##` (daraus entsteht das Inhaltsve
 ```
 ````
 
-**Serie hinzufügen:** neue Datei in `src/content/series/` mit `title`, `short`, `teaser`, `material`, `parts` (geplante Länge) und optional `featured: false`. Der Text ist das Vorwort auf `/blog/serie/<dateiname>/`. Die Serie bekommt eine Kiste hinter dem Bücherregal der Insel, `short` ist deren Beschriftung; auf ihr steht die Figur bei jedem Teil. Dafür gibt es einen Platz: Eine zweite Serie braucht `featured: false` (ihre Teile stehen dann auf dem Regal) oder einen weiteren Platz in `CHILD_SLOTS`, sonst bricht der Build ab. Eine Serie erscheint erst, wenn ein Teil veröffentlicht ist; noch nicht erschienene Teile stehen dort nur als „Teil 2 bis 8 erscheinen noch.“
+**Serie hinzufügen:** neue Datei in `src/content/series/` mit `title`, `short`, `teaser`, `material` und `parts` (geplante Länge). Der Text ist das Vorwort auf `/blog/serie/<dateiname>/`. Auf `/blog/` steht oben die Serie, die noch läuft. Eine Serie erscheint erst, wenn ein Teil veröffentlicht ist; noch nicht erschienene Teile stehen dort nur als „Teil 2 bis 8 erscheinen noch.“
 
 Fehlt ein Pflichtfeld oder hat es den falschen Typ, bricht `npm run check` ab. So landet kein kaputter Inhalt online. Für den Blog gilt das auch für eine unbekannte Spur oder ein Thema außerhalb der Liste. Was mehrere Posts betrifft, prüft der Lader `src/data/blog.ts` und bricht `npm run build` mit einer Meldung ab:
 
@@ -142,9 +138,7 @@ Fehlt ein Pflichtfeld oder hat es den falschen Typ, bricht `npm run check` ab. S
 - `counterpart` zeigt auf einen Entwurf, auf einen unbekannten Post oder auf den Post selbst.
 - Der Dateiname enthält anderes als Kleinbuchstaben, Ziffern und Bindestriche oder belegt eine Adresse (`serie`, `tag`, `fuer-eltern`, `fuer-techniker`, `rss`, `feed`).
 
-**Figur anpassen:** Haarfarbe, Hautton, Pulli, Bart und Brille in `src/data/avatar.ts`.
-
-**Werkzeugkisten und Schwerpunkte:** in `src/data/site.ts`.
+**Foto:** `src/assets/lars-avatar.webp` (quadratisch, 512 px). **Werkzeugkisten, Schwerpunkte und Sprechblasen:** in `src/data/site.ts`.
 
 ## Guard-Gates
 
@@ -154,14 +148,14 @@ Auf der Seite steht „KI mit Leitplanken“ – hier sind sie. Jeder Commit lä
 | --- | --- | --- |
 | Formatierung | einheitlicher Code-Stil | Prettier |
 | Lint | typische Fehler in TypeScript und Astro | ESLint |
-| Architektur | Schichten: `lib` ist generisch, `data` kennt keine Oberfläche, Browser-Code bekommt keinen Build-Code, keine Zyklen | dependency-cruiser |
+| Architektur | Schichten: `lib` ist generisch und ohne Astro, `data` kennt keine Oberfläche, keine Zyklen; in `.astro`-Dateien (ESLint): Komponenten ohne Layouts und Seiten, Browser-Skripte ohne `lib`, `data` und Node, Inhalte nur über die Lader | dependency-cruiser, ESLint |
 | Typen und Inhalte | TypeScript strikt, auch jeder Zugriff per Index (`noUncheckedIndexedAccess`), Markdown-Inhalte gegen ihr Schema (im Blog: Spur Pflicht, Themen aus geschlossener Liste) | astro check |
-| Unit-Tests | Zustandsmaschine der Figur (Spec: [docs/specs/insel.md](docs/specs/insel.md)), Geometrie der Insel, Kopf, Pixel-Raster, Blog-Guards (jeder fällt in einem Test einmal), Lesezeit, RSS, Bundle- und Seiten-Gate; die Abdeckung der reinen Module darf nicht sinken | Vitest, v8-Coverage |
+| Unit-Tests | Pixel-Raster und Icons, WOFF-Umpacken, Blog-Guards (jeder fällt in einem Test einmal), Lesezeit, RSS, Bundle- und Seiten-Gate; die Abdeckung der reinen Module darf nicht sinken | Vitest, v8-Coverage |
 | Build | die Seite entsteht; die Blog-Guards über alle Posts brechen hier ab (Lesezeit über 6 Minuten, Lücke oder Dublette in einer Serie, fehlendes Muster, reservierter Dateiname) | astro build |
-| Fertige Seite | gültiges HTML (Fotos mit Alt-Text), keine toten internen Links und Sprungmarken (auch in der Vorschau unter `/redesign/`), jede Seite im JavaScript-Budget und nirgends Three.js, keine externen Ressourcen ohne Klick, alte Adressen leiten weiter (fremde Ziele nur auf freigegebene Domains), die Live-Seite verlinkt die Vorschau nicht | html-validate, linkinator, Bundle-Gate, Seiten-Gate |
-| Im Browser | Insel und Seitenwechsel, Blog und Serien-Kiste als Links (auch ohne JavaScript und per Tastatur), Pilz-Ausgang als Link im selben Tab, Zurück aus dem Cache, Detailseiten, Blog (Feed, Post ohne JavaScript lesbar), alte Adressen führen weiter, keine Fehler in der Konsole; Barrierefreiheit jeder Seite nach WCAG 2.2 AA; auch jede Seite der Vorschau unter `/redesign/` (noindex, Linkziele, Pilz-Tür, eigenes Motiv je Workshop) | Playwright, axe-core |
+| Fertige Seite | gültiges HTML (Fotos mit Alt-Text), keine toten internen Links und Sprungmarken (auch im Blog), jede Seite im JavaScript-Budget und nirgends Three.js, keine externen Ressourcen ohne Klick, alte Adressen leiten weiter (fremde Ziele nur auf freigegebene Domains), jede Seite hat ihre alte Adresse unter `/redesign/`, keine Seite verlinkt `/redesign/` | html-validate, linkinator, Bundle-Gate, Seiten-Gate |
+| Im Browser | jede Seite aus `dist/`: Status, eine `h1`, canonical und Open Graph, Navigation mit `aria-current`, Blog nicht in Navigation, Start, Kopf und Fuß, Pilz-Tür als Link im selben Tab, eigenes Motiv je Workshop, keine Materialnamen im Text, Mail-Links und ungetrennte Adressen, ohne JavaScript lesbar, Handybreite ohne seitliches Scrollen, alte Adressen und `/redesign/` führen weiter, Sitemap mit Blog und ohne Weiterleitungen, Vorschaubild 1200 × 630, keine Fehler in der Konsole; Barrierefreiheit jeder Seite samt 404 nach WCAG 2.2 AA, hell und dunkel (Spec: [docs/specs/navigation.md](docs/specs/navigation.md)) | Playwright, axe-core |
 
-Lokal laufen alle zusammen mit `npm run gates`. Zusätzlich prüft ein Git-Hook (`.githooks/pre-commit`) vor jedem Commit die schnellen Gates – Formatierung, Lint, Architektur, Unit-Tests – in wenigen Sekunden. `npm install` aktiviert ihn automatisch; im Notfall überspringt `git commit --no-verify` ihn. Dass die Gates wirklich etwas fangen, ist geprüft: absichtlich eingebaute Fehler (überlappende Kisten, übersprungene Felder, verbotene Imports, tote Links, kaputtes HTML) lassen sie scheitern.
+Lokal laufen alle zusammen mit `npm run gates`. Zusätzlich prüft ein Git-Hook (`.githooks/pre-commit`) vor jedem Commit die schnellen Gates – Formatierung, Lint, Architektur, Unit-Tests – in wenigen Sekunden. `npm install` aktiviert ihn automatisch; im Notfall überspringt `git commit --no-verify` ihn. Dass die Gates wirklich etwas fangen, ist geprüft: absichtlich eingebaute Fehler (verbotene Imports, tote Links, kaputtes HTML, ein Link auf `/redesign/`, eine fehlende Weiterleitung) lassen sie scheitern.
 
 ## Deployment
 
@@ -178,7 +172,7 @@ Renovate hält Abhängigkeiten und Actions aktuell. Neue Versionen werden erst n
 
 ## Alte Adressen
 
-Die Seite löst die frühere Hugo-Seite ab (Historie in git). Alte Adressen funktionieren weiter: `/workshops/#workshop-…` und `/videos/#video-…` leiten auf die jeweilige Detailseite um, `/#workshops` und `/#videos` auf `/workshops/` und `/videos/`, `/about/` auf die Startseite. Die Adressen des Kinderspiels leiten dauerhaft auf seine eigene Seite: `/spiele/` und `/spiele/mitwachsen/` auf https://www.mitwachsen-spiele.de/, `/spiele/mitwachsen/spielen/` und `/spiele/threeyear/` auf https://weltenbummler.mitwachsen-spiele.de/. Die Microservices-Folien unter `/workshop_microservices/slides/` kommen aus ihrem eigenen Repository und sind nicht betroffen. Was beim Livegang mit den übrigen alten Adressen passiert, steht in [docs/todo.md](docs/todo.md).
+Die Seite löst die frühere Hugo-Seite ab (Historie in git). Alte Adressen funktionieren weiter: `/workshops/#workshop-…` und `/videos/#video-…` leiten auf die jeweilige Detailseite um, `/#workshops` und `/#videos` auf `/workshops/` und `/videos/`, `/about/` auf die Startseite. Die Adressen der Werkstatt-Vorschau unter `/redesign/…` (bis zum 30. November 2026) leiten auf ihr Gegenstück unter `/`. Die Adressen des Kinderspiels leiten dauerhaft auf seine eigene Seite: `/spiele/` und `/spiele/mitwachsen/` auf https://www.mitwachsen-spiele.de/, `/spiele/mitwachsen/spielen/` und `/spiele/threeyear/` auf https://weltenbummler.mitwachsen-spiele.de/. Die Microservices-Folien unter `/workshop_microservices/slides/` kommen aus ihrem eigenen Repository und sind nicht betroffen. Was beim Livegang mit den übrigen alten Adressen passiert, steht in [docs/todo.md](docs/todo.md).
 
 ## Kommentare mit giscus
 
@@ -200,7 +194,7 @@ Danach erscheint unter jedem Video ein Bereich „Kommentare“. Geladen wird gi
 
 ## Design
 
-Farben, Materialien, Typografie und Interaktionen stehen in [docs/design-system.md](docs/design-system.md). Die Design-Tokens liegen in `src/styles/tokens.css`.
+Tokens, Typografie, Zettel, Motive, Materialien und Dunkelmodus stehen in [docs/design-system.md](docs/design-system.md). Die Design-Tokens liegen in `src/styles/werkstatt.css`.
 
 ## Lizenz
 

@@ -1,0 +1,25 @@
+---
+// Die Werkstatt-Vorschau lag bis zum Livegang unter /redesign/ (geteilte Links, Lesezeichen). Jede ihrer Adressen
+// leitet für immer auf die Seite unter / weiter. Die Adressen entstehen aus denselben Ladern wie die Seiten, also
+// auch für neue Inhalte; Entwürfe bekommen keine. Astro schreibt dafür Weiterleitungsseiten (Meta-Refresh, canonical,
+// noindex); nicht in der Sitemap (astro.config.mjs). Geprüft durch npm run verify:dist und e2e/site.spec.ts.
+import { loadBlog } from '../../data/blog';
+import { loadVideos, loadWorkshops } from '../../data/content';
+
+export async function getStaticPaths() {
+  const { posts, series } = await loadBlog();
+  const paths = [
+    '',
+    'workshops/',
+    ...(await loadWorkshops()).map((w) => `workshops/${w.id}/`),
+    'videos/',
+    ...(await loadVideos()).map((v) => `videos/${v.id}/`),
+    'blog/',
+    ...posts.map((p) => `blog/${p.id}/`),
+    ...series.map((s) => `blog/serie/${s.entry.id}/`),
+  ];
+  return paths.map((to) => ({ params: { path: to.replace(/\/$/, '') || undefined }, props: { to: `/${to}` } }));
+}
+const { to } = Astro.props;
+return Astro.redirect(to, 301);
+---

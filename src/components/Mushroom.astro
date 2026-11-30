@@ -1,0 +1,28 @@
+---
+// Fliegenpilz der Pilz-Tür zu mitwachsen-spiele.de (Kopf und Fuß). Rein dekorativ.
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<svg class={cls} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <path
+    d="M3 17C3 8 9 3 16 3s13 5 13 14Z"
+    fill="#d9473a"
+    stroke="#1d2838"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  ></path>
+  <circle cx="10" cy="11" r="2.2" fill="#fff"></circle>
+  <circle cx="18" cy="7.5" r="1.8" fill="#fff"></circle>
+  <circle cx="23" cy="13" r="2.2" fill="#fff"></circle>
+  <path
+    d="M11 17h10v10q0 2-2 2h-6q-2 0-2-2Z"
+    fill="#f3ead6"
+    stroke="#1d2838"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  ></path>
+  <rect x="14.5" y="21" width="3" height="6" rx="1" fill="#a0703f"></rect>
+</svg>

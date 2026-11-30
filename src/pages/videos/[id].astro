@@ -1,37 +1,81 @@
 ---
+// Seite eines Videos mit Zwei-Klick-Player
 import { render } from 'astro:content';
 import { loadVideos } from '../../data/content';
-import IslandPage from '../../layouts/IslandPage.astro';
-import VoxelIcon from '../../components/VoxelIcon.astro';
-import YouTube from '../../components/YouTube.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import YouTube from '../../components/videos/YouTube.astro';
 import Comments from '../../components/Comments.astro';
-import RecordingNote from '../../components/RecordingNote.astro';
-import { MATERIALS } from '../../data/materials';
+import { matClass, topicOf } from '../../components/ws';
+import { NEUSTA_URL } from '../../data/site';
 
 export async function getStaticPaths() {
   const videos = await loadVideos();
   return videos.map((v) => ({ params: { id: v.id }, props: { v } }));
 }
 const { v } = Astro.props;
+const d = v.data;
 const { Content } = await render(v);
-const m = MATERIALS[v.data.material];
 ---
 
-<IslandPage title={`${v.data.title} – Video`} description={v.data.teaser} rest={`videos/${v.id}`}>
-  <div class="panel-head">
-    <VoxelIcon block={m.block} color={m.icon} size={64} />
-    <div>
-      <h1>{v.data.title}</h1>
-      <p>{v.data.teaser}</p>
+<SiteLayout title={`${d.title} – Video`} description={d.teaser} section="videos">
+  <article class:list={['ws-sec', 'vp-detail', matClass(d.material)]} aria-labelledby="video-h">
+    <div class="ws-wrap">
+      <Crumbs items={[{ label: 'Start', href: '/' }, { label: 'Videos', href: '/videos/' }, { label: d.short }]} />
+      <p class="ws-kicker">Talk{d.recording === 'freitagsfruehstueck' && ' · Freitagsfrühstück'}</p>
+      <h1 class="vp-title" id="video-h">
+        {d.title}
+      </h1>
+      <p class="ws-lead">{d.teaser}</p>
+      <ul role="list" class="ws-tags" aria-label="Thema">
+        <li class:list={['ws-topic', matClass(d.material)]}>{topicOf(d.material)}</li>
+      </ul>
+
+      <div class="vp-player">
+        <YouTube id={d.youtube} title={d.title} />
+      </div>
+
+      <div class="ws-prose">
+        <Content />
+      </div>
+
+      {d.recording === 'freitagsfruehstueck' && (
+        <p class="ws-hint">
+          <strong>Hinweis:</strong> Dieses Video ist beim <em>Freitagsfrühstück</em> von{' '}
+          <a href={NEUSTA_URL}>team neusta</a> entstanden, einer regelmäßigen Runde zur Weiterbildung und zum
+          technischen Austausch. Die anschließende Diskussion ist nicht Teil des Videos.
+        </p>
+      )}
+
+      <Comments />
+
+      <div class="ws-actions">
+        <a class="ws-btn ws-btn--line" href="/videos/">
+          Alle Videos
+        </a>
+      </div>
     </div>
-  </div>
-  <YouTube id={v.data.youtube} title={v.data.title} />
-  <div class="prose">
-    <Content />
-  </div>
-  <RecordingNote recording={v.data.recording} />
-  <Comments />
-  <a class="backlink" href="/videos/">
-    Alle Videos
-  </a>
-</IslandPage>
+  </article>
+</SiteLayout>
+
+<style>
+  .vp-title {
+    font-size: clamp(32px, 5.6cqi, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  .ws-tags {
+    margin-top: 14px;
+  }
+  .vp-player {
+    margin-top: 28px;
+    max-width: 860px;
+  }
+  .ws-prose {
+    margin-top: 32px;
+  }
+  .ws-hint,
+  .ws-actions {
+    margin-top: 28px;
+  }
+</style>
