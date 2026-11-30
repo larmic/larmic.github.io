@@ -4,8 +4,9 @@ import { getCollection } from 'astro:content';
 import RedesignPage from '../../../layouts/RedesignPage.astro';
 import WsMe from '../../../components/werkstatt/WsMe.astro';
 import VideoCard from '../../../components/werkstatt/videos/VideoCard.astro';
-import { BUBBLES } from '../../../data/site';
 
+// Eigene Sprechblase der Vorschau; BUBBLES.videos gehört der Insel der Live-Seite
+const BUBBLE = 'Popcorn bereit? Hier sind einige meiner Talks.';
 const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
 ---
 
@@ -28,7 +29,7 @@ const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.d
         <p class="ws-lead">Einige Talks zum Nachschauen.</p>
       </div>
       <div class="ws-board ws-board--plain">
-        <WsMe bubble={BUBBLES.videos} />
+        <WsMe bubble={BUBBLE} />
       </div>
     </div>
   </section>

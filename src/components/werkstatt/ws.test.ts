@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { livePath, matClass, preview, topicOf, workshopTopicOf } from './ws';
+import { livePath, matClass, preview, topicOf } from './ws';
 
 describe('Werkstatt-Vorschau', () => {
   it('setzt das Präfix vor Adressen', () => {
@@ -17,8 +17,8 @@ describe('Werkstatt-Vorschau', () => {
   it('übersetzt Materialien in Klassen und Themen', () => {
     expect(matClass('hw')).toBe('ws-mat-wood');
     expect(matClass('gr')).toBe('ws-mat-grass');
-    expect(topicOf('ops')).toBe('DevOps, Infrastruktur');
-    expect(workshopTopicOf('ops')).toBe('DevOps und Infrastruktur');
-    expect(workshopTopicOf('hw')).toBe('Architektur');
+    expect(topicOf('ops')).toBe('DevOps und Infrastruktur');
+    expect(topicOf('hw')).toBe('Architektur');
+    expect(topicOf('ki')).toBe('KI und Event Storming');
   });
 });

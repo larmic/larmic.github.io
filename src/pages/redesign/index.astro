@@ -1,19 +1,17 @@
 ---
 // Startseite der Werkstatt-Vorschau (Gegenstück: /). Texte wie auf der heutigen Startseite,
-// Werkzeugkisten aus KITS, Teaser aus den echten Inhalten (Workshops, Videos, Blog über loadBlog()).
+// Werkzeugkisten aus KITS, Teaser aus den echten Inhalten (Workshops, Videos). Den Blog verlinkt die Vorschau nicht
+// (wird überarbeitet). Farben ordnen Themen nur still zu: Der Text nennt Themen, nie Materialnamen.
 import { getCollection } from 'astro:content';
 import RedesignPage from '../../layouts/RedesignPage.astro';
 import WsMe from '../../components/werkstatt/WsMe.astro';
 import Note from '../../components/werkstatt/Note.astro';
-import Track from '../../components/werkstatt/Track.astro';
 import WsMailLink from '../../components/werkstatt/WsMailLink.astro';
 import { matClass, preview } from '../../components/werkstatt/ws';
 import { BUBBLES, FOCUS, KITS, SITE, SOCIALS } from '../../data/site';
 import { MATERIALS, type Material } from '../../data/materials';
-import { loadBlog } from '../../data/blog';
-import { formatDate, isoDate } from '../../lib/blog/posts';
 
-// Schwerpunkte tragen die Farbe ihres Themas; unbekannte Einträge bleiben Holz (Architektur)
+// Schwerpunkte tragen die Farbe ihres Themas; unbekannte Einträge zählen zur Architektur
 const FOCUS_MATERIAL: Partial<Record<string, Material>> = {
   'Event Storming': 'ki',
   Microservices: 'ops',
@@ -24,9 +22,6 @@ const workshops = (await getCollection('workshops', ({ data }) => !data.draft)).
   (a, b) => a.data.order - b.data.order,
 );
 const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
-const blog = await loadBlog();
-const latest = blog.posts[0];
-const latestSeries = latest?.data.series ? blog.series.find((s) => s.entry.id === latest.data.series) : undefined;
 
 /** 'a, b und c' */
 const listing = (items: string[]) =>
@@ -69,9 +64,6 @@ const listing = (items: string[]) =>
             Testing
           </Note>
         </ul>
-        <figcaption>
-          Die Farben stehen für Themen: Holz Architektur, Metall DevOps, Kristall KI und Event Storming, Gras Testing.
-        </figcaption>
       </figure>
     </div>
   </section>
@@ -186,15 +178,15 @@ const listing = (items: string[]) =>
     </section>
   )}
 
-  <!-- Teaser Videos, Blog und Kontakt -->
+  <!-- Teaser Videos und Kontakt -->
   <section class="ws-sec" aria-labelledby="mehr-h">
     <div class="ws-wrap">
       <div class="ws-sec-head">
         <h2 class="ws-scribble" id="mehr-h">
-          Zum Nachschauen und Nachlesen
+          Zum Nachschauen
         </h2>
       </div>
-      <div class="ws-cards">
+      <div class="ws-cards st-cards">
         {videos.length > 0 && (
           <article class="ws-card ws-mat-metal">
             <div class="ws-video__screen">
@@ -217,41 +209,6 @@ const listing = (items: string[]) =>
               <p>{listing(videos.map((v) => v.data.short))}.</p>
               <div class="ws-card__foot">
                 <a href={preview('/videos/')}>Alle Videos</a>
-              </div>
-            </div>
-          </article>
-        )}
-        {latest && (
-          <article class:list={['ws-card', matClass(latestSeries?.entry.data.material ?? 'ki')]}>
-            <div class="ws-card__art">
-              <div class="st-teaser-head">
-                <svg class="st-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                  <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 8h38M5 26h38M5 44h38M7 8v36M41 8v36" />
-                    <path d="M12 25V13M17 25V11M22 25V15M27 43V31M33 43l-4-10" />
-                  </g>
-                </svg>
-                <Track track={latest.data.track} />
-              </div>
-            </div>
-            <div class="ws-card__body">
-              <p class="ws-kicker">
-                Blog
-                {latestSeries &&
-                  latest.data.part !== undefined &&
-                  ` · ${latestSeries.entry.data.short} · Teil ${latest.data.part} von ${latestSeries.entry.data.parts}`}
-              </p>
-              <h3>{latest.data.title}</h3>
-              <p>{latest.data.teaser}</p>
-              <p class="ws-card__meta">
-                <time datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time> · {latest.minutes} Min.
-                Lesezeit
-              </p>
-              <div class="ws-card__foot st-foot">
-                <a href={preview(`/blog/${latest.id}/`)}>
-                  Weiterlesen<span class="ws-sr">: {latest.data.title}</span>
-                </a>
-                <a href={preview('/blog/')}>Zum Blog</a>
               </div>
             </div>
           </article>
@@ -293,23 +250,13 @@ const listing = (items: string[]) =>
   .st-more {
     margin-top: 22px;
   }
-  .st-icon {
-    width: 40px;
-    height: 40px;
-    color: var(--ws-marker);
-    display: block;
-  }
-  .st-teaser-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
   .st-side h3 {
     margin-bottom: 12px;
   }
-  .st-foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
+  /* Zwei Karten (Videos, Kontakt): auch breit nur zwei Spalten */
+  @container ws (min-width: 980px) {
+    :global(.ws) .st-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

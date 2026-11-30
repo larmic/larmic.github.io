@@ -1,7 +1,8 @@
 ---
-// Fuß der Vorschau. Die Pilz-Tür ist der einzige Ausgang zum Kinderspiel, mit denselben Regeln wie der
-// Pilz-Block der Insel: normaler Link im selben Tab, kein target/rel/aria-label, ↗ aria-hidden, Domain als sr-only.
+// Fuß der Vorschau. Die Pilz-Tür (hier groß, kompakt auch im Kopf: WsHeader) führt zum Kinderspiel, mit denselben
+// Regeln wie der Pilz-Block der Insel: normaler Link im selben Tab, kein target/rel/aria-label, ↗ aria-hidden, Domain als sr-only.
 import { MITWACHSEN, SOCIALS } from '../../data/site';
+import Mushroom from './Mushroom.astro';
 import VoxelHead from './VoxelHead.astro';
 import WsMailLink from './WsMailLink.astro';
 const year = new Date().getFullYear();
@@ -27,26 +28,7 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
     <a class="ws-exit" href={MITWACHSEN.home}>
-      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <path
-          d="M3 17C3 8 9 3 16 3s13 5 13 14Z"
-          fill="#d9473a"
-          stroke="#1d2838"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        ></path>
-        <circle cx="10" cy="11" r="2.2" fill="#fff"></circle>
-        <circle cx="18" cy="7.5" r="1.8" fill="#fff"></circle>
-        <circle cx="23" cy="13" r="2.2" fill="#fff"></circle>
-        <path
-          d="M11 17h10v10q0 2-2 2h-6q-2 0-2-2Z"
-          fill="#f3ead6"
-          stroke="#1d2838"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        ></path>
-        <rect x="14.5" y="21" width="3" height="6" rx="1" fill="#a0703f"></rect>
-      </svg>
+      <Mushroom />
       <span>
         <small>Ausgang zum Kinderspiel</small>Mitwachsen <span aria-hidden="true">↗</span>
         <span class="ws-sr">– eigene Seite: mitwachsen-spiele.de</span>

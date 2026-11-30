@@ -13,20 +13,10 @@ const workshops = (await getCollection('workshops', ({ data }) => !data.draft)).
 );
 const COUNT = ['Ein Workshop', 'Zwei Workshops', 'Drei Workshops', 'Vier Workshops', 'Fünf Workshops'];
 const count = COUNT[workshops.length - 1] ?? `${workshops.length} Workshops`;
-const homework = workshops.some((w) => w.id === 'microservices');
 const FLOW = [
-  {
-    title: 'Anfragen',
-    when: 'per Mail',
-    text: 'Kurz schreiben, worum es geht und wer dabei sein soll.',
-    c: 'var(--n-actor)',
-  },
-  { title: 'Abstimmen', text: 'Termin, Ort und Gruppe. Höchstens 12 Personen.', c: 'var(--n-cmd)' },
-  {
-    title: 'Vorbereiten',
-    text: `Alles Nötige kommt mit der Einladung.${homework ? ' Bei Microservices gibt es eine kleine Hausaufgabe.' : ''}`,
-    c: 'var(--n-policy)',
-  },
+  { title: 'Anfragen', when: 'per Mail', text: 'Kurz schreiben, worum es geht.', c: 'var(--n-actor)' },
+  { title: 'Abstimmen', text: 'Termin, Ort und Gruppe.', c: 'var(--n-cmd)' },
+  { title: 'Vorbereiten', text: 'Alles Nötige kommt mit der Einladung.', c: 'var(--n-policy)' },
   { title: 'Workshop', when: 'in Präsenz', text: 'Bei uns oder bei euch vor Ort.' },
 ];
 ---
@@ -87,9 +77,9 @@ const FLOW = [
         <h2 id="ablauf-h" class="ws-scribble">
           So arbeite ich
         </h2>
-        <p>
-          Von der ersten Mail bis zur vollen Wand. Kleine Gruppe, wenig Folien, viel Raum für Fragen aus deinem
-          Projektalltag.
+        <p class="wk-lead">
+          <span>Von der ersten Mail bis zur vollen Wand.</span>{' '}
+          <span>Kleine Gruppe, wenig Folien, viel Raum für Fragen aus deinem Projektalltag.</span>
         </p>
       </div>
       <ol class="ws-flow">
@@ -114,6 +104,12 @@ const FLOW = [
 </RedesignPage>
 
 <style>
+  /* Breit: jeder Satz eine Zeile, damit kein einzelnes Wort allein umbricht; schmal fließt der Text */
+  @container ws (min-width: 720px) {
+    .wk-lead span {
+      display: block;
+    }
+  }
   .ws-hero__grid > :global(.me) {
     align-self: end;
   }

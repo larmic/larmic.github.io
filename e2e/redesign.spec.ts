@@ -17,7 +17,10 @@ const PATHS = [
   '/redesign/blog/serie/mitwachsen/',
 ];
 const WORKSHOPS = PATHS.filter((p) => /^\/redesign\/workshops\/[^/]+\/$/.test(p));
-const NAV_HOME = ['/redesign/', '/redesign/workshops/', '/redesign/videos/', '/redesign/blog/'];
+const NAV_HOME = ['/redesign/', '/redesign/workshops/', '/redesign/videos/'];
+// Der Blog wird überarbeitet: erreichbar, aber nicht in der Navigation und außerhalb des Blogs nirgends verlinkt
+const isBlog = (path: string) => path.startsWith('/redesign/blog/');
+const MATERIAL_NAME = /(?<![\p{L}\p{N}])(Holz|Metall|Kristall|Gras)(?![\p{L}\p{N}])/u;
 const LIVE_TARGETS = ['/impressum/', '/datenschutz/', '/blog/rss.xml'];
 const MITWACHSEN = 'https://www.mitwachsen-spiele.de/';
 
@@ -68,11 +71,21 @@ for (const path of PATHS)
     await expect(bar).toHaveAttribute('href', livePath(path));
     expect((await request.get(livePath(path))).status()).toBe(200);
 
-    // Navigation: genau ein Bereich markiert, "page" nur, wenn der Link die Seite selbst ist
+    // Navigation: genau ein Bereich markiert, "page" nur, wenn der Link die Seite selbst ist; im Blog keiner
     const current = page.locator('.ws-nav a[aria-current]');
-    await expect(current).toHaveCount(1);
-    await expect(current).toHaveAttribute('aria-current', NAV_HOME.includes(path) ? 'page' : 'true');
-    expect(await current.getAttribute('href')).toBe(path.match(/^\/redesign\/([^/]+\/)?/)?.[0]);
+    if (isBlog(path)) {
+      await expect(current).toHaveCount(0);
+    } else {
+      await expect(current).toHaveCount(1);
+      await expect(current).toHaveAttribute('aria-current', NAV_HOME.includes(path) ? 'page' : 'true');
+      expect(await current.getAttribute('href')).toBe(path.match(/^\/redesign\/([^/]+\/)?/)?.[0]);
+    }
+
+    // Blog nicht verlinkt: nie in Kopf und Fuß, im Inhalt nur auf den Blog-Seiten selbst
+    const blogLinks = page
+      .locator(isBlog(path) ? 'header.ws-top, footer.ws-foot' : 'header.ws-top, main, footer.ws-foot')
+      .locator('a[href^="/redesign/blog"]');
+    await expect(blogLinks).toHaveCount(0);
 
     // Links bleiben in der Vorschau
     const hrefs = await page
@@ -82,12 +95,22 @@ for (const path of PATHS)
     for (const h of hrefs) if (!(await allowed(h, livePath(path), request))) leaks.push(h);
     expect(leaks).toEqual([]);
 
-    // Pilz-Tür: einziger Ausgang zum Kinderspiel, gleiche Regeln wie der Pilz-Block der Insel
-    const exit = page.locator('a.ws-exit');
-    await expect(exit).toHaveCount(1);
-    await expect(exit).toHaveAttribute('href', MITWACHSEN);
-    for (const attr of ['target', 'rel', 'aria-label', 'aria-current']) await expect(exit).not.toHaveAttribute(attr);
-    await expect(exit).toHaveAccessibleName(/Mitwachsen – eigene Seite: mitwachsen-spiele\.de$/);
+    // Pilz-Tür in Kopf und Fuß: dort die einzigen Ausgänge zum Kinderspiel (Blogtexte dürfen es als Inhalt verlinken),
+    // gleiche Regeln wie der Pilz-Block der Insel
+    await expect(page.locator('header.ws-top, footer.ws-foot').locator(`a[href="${MITWACHSEN}"]`)).toHaveCount(2);
+    for (const exit of [page.locator('header a.ws-door'), page.locator('footer a.ws-exit')]) {
+      await expect(exit).toHaveCount(1);
+      await expect(exit).toBeVisible();
+      await expect(exit).toHaveAttribute('href', MITWACHSEN);
+      for (const attr of ['target', 'rel', 'aria-label', 'aria-current']) await expect(exit).not.toHaveAttribute(attr);
+      await expect(exit).toHaveAccessibleName(/Mitwachsen – eigene Seite: mitwachsen-spiele\.de$/);
+      await expect(exit.locator('[aria-hidden="true"]', { hasText: '↗' })).toHaveCount(1);
+      await expect(exit.locator('.ws-sr', { hasText: 'mitwachsen-spiele.de' })).toHaveCount(1);
+      await expect(exit.locator('.ws-sr')).toHaveCSS('position', 'absolute');
+    }
+
+    // Materialfarben stehen für Themen, ihre Namen sind kein sichtbarer Text
+    expect((await page.locator('body').innerText()).match(MATERIAL_NAME)?.[0]).toBeUndefined();
 
     // Kontakt im Fuß: mailto entsteht nach dem Laden
     await expect(page.locator('footer a[href="mailto:mail@larmic.de"]')).toBeAttached();
@@ -132,15 +155,40 @@ test('Live-Seite verlinkt die Vorschau nicht, Sitemap kennt sie nicht', async ({
   expect(await (await request.get('/sitemap-0.xml')).text()).not.toContain('/redesign/');
 });
 
-test.describe('Vorschau auf dem Handy', () => {
-  test.use({ viewport: { width: 375, height: 740 } });
-  for (const path of PATHS)
-    test(`Kein seitliches Scrollen: ${path}`, async ({ page }) => {
-      await page.goto(path);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
-    });
-});
+for (const width of [360, 375])
+  test.describe(`Vorschau auf dem Handy (${width} px)`, () => {
+    test.use({ viewport: { width, height: 740 } });
+    for (const path of PATHS)
+      test(`Kein seitliches Scrollen: ${path}`, async ({ page }) => {
+        await page.goto(path);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+  });
+
+// Sichtbare Mail-Adressen (Fuß, Anfrageblock) stehen am Stück in einer Zeile, ohne Trennstrich
+for (const width of [360, 375, 768, 1280])
+  test.describe(`Mail-Adressen ungetrennt (${width} px)`, () => {
+    test.use({ viewport: { width, height: 800 } });
+    for (const path of ['/redesign/', ...WORKSHOPS, '/redesign/workshops/'])
+      test(path, async ({ page }) => {
+        await page.goto(path);
+        const addrs = page.locator('a[href^="mailto:"] .ws-mail-addr');
+        expect(await addrs.count()).toBeGreaterThan(0);
+        const lines = await addrs.evaluateAll((els) =>
+          els.map((el) => ({
+            text: el.textContent ?? '',
+            lines: new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size,
+            hyphens: getComputedStyle(el).hyphens,
+          })),
+        );
+        for (const l of lines) {
+          expect(l.text).toMatch(/^[^\s]+@[^\s]+$/);
+          expect(l, l.text).toMatchObject({ lines: 1 });
+          expect(l.hyphens, l.text).not.toBe('auto');
+        }
+      });
+  });
 
 for (const colorScheme of ['light', 'dark'] as const)
   test.describe(`Barrierefrei (${colorScheme})`, () => {

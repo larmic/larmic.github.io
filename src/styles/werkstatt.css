@@ -35,7 +35,7 @@
   --n-cmd: #a9cdef; /* Befehl */
   --n-actor: #ffe27f; /* Akteur */
   --n-policy: #d9ccf6; /* Regel */
-  --n-hot: #f4a3b8; /* Hotspot */
+  --n-hot: #f0645a; /* Risiko (Hotspot), rot; dunkle Zettel-Tinte darauf 4,7 : 1 */
   --n-paper: #fffdf7; /* neutraler Zettel */
   --ws-pattern-ink: #2a1608;
   /* Materialien = Themen. --*-edge: Streifen und Swatches, --*-note: Zettelpapier */
@@ -171,7 +171,9 @@
   line-height: 1.6;
   font-weight: 400;
   overflow-wrap: break-word;
-  hyphens: auto;
+  /* Keine automatische Silbentrennung: in Leads, Unterzeilen und Karten zerreißt sie sonst Wörter wie
+     „Projekt-alltag“, obwohl genug Platz wäre. Ausnahmen nur für schmale Stellen (.ws-prose schmal, Zettel, Fakten) */
+  hyphens: manual;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -290,6 +292,7 @@
 .ws .ws-sec-head p {
   color: var(--ws-muted);
   margin-top: 6px;
+  text-wrap: pretty;
 }
 .ws .ws-split {
   display: grid;
@@ -351,6 +354,7 @@
   line-height: 1.55;
   margin-top: 14px;
   max-width: 34em;
+  text-wrap: pretty;
 }
 .ws .ws-muted {
   color: var(--ws-muted);
@@ -1624,6 +1628,13 @@
   line-height: 1.65;
   max-width: var(--ws-measure);
 }
+/* Trennen nur, wo die Zeile schmal ist, und nur lange Wörter (ab 10 Zeichen, je Teil mindestens 4) */
+@container ws (max-width: 559px) {
+  .ws .ws-prose {
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+}
 @container ws (min-width: 720px) {
   .ws .ws-prose {
     font-size: 19px;
@@ -1981,6 +1992,9 @@
 }
 .ws .ws-ask .ws-note {
   font-size: 15px;
+  /* schmale Zettel: „Wunschzeitraum“ lieber trennen als ohne Strich zerreißen, kurze Wörter bleiben ganz */
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
 }
 .ws .ws-ask > :nth-child(odd) {
   --r: -1deg;
@@ -1990,6 +2004,24 @@
 }
 .ws .ws-mail {
   font-weight: 800;
+}
+/* Sichtbare Mail-Adresse (WsMailLink): rutscht als Ganzes in die nächste Zeile, nie mit Trennstrich.
+   Nur wenn sie selbst dann nicht passt (sehr schmal), darf die Zeile vor dem „@“ enden: .ws-mail-brk bekommt
+   dort ein Leerzeichen ohne Breite. Kein <wbr>, Chromium bricht dort auch in nowrap um. */
+.ws .ws-mail-addr {
+  white-space: nowrap;
+  hyphens: manual;
+}
+@container ws (max-width: 340px) {
+  .ws .ws-mail-addr {
+    white-space: normal;
+  }
+  .ws .ws-mail-addr > span {
+    white-space: nowrap;
+  }
+  .ws .ws-mail-brk::after {
+    content: '\200B';
+  }
 }
 
 /* ---------- 23. Fuß ---------- */

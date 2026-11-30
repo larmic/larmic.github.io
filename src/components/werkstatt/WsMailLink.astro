@@ -2,6 +2,9 @@
 // Mail-Link der Vorschau, Prinzip wie MailLink.astro: kein mailto und keine Adresse am Stück im HTML.
 // Ohne ClientRouter feuert astro:page-load nicht, deshalb setzt das Skript die Links direkt beim Laden.
 // Eigene data-Attribute, damit nie zwei Skripte dieselben Links anfassen.
+// Eine sichtbare Adresse bricht nie mitten im Wort um: Sie rutscht als Ganzes in die nächste Zeile,
+// nur auf sehr schmalen Bildschirmen darf die Zeile vor dem „@“ enden (.ws-mail-brk, Regel in werkstatt.css).
+// Kein <wbr>: Chromium bricht dort auch in white-space: nowrap um.
 import { SITE } from '../../data/site';
 
 interface Props {
@@ -12,18 +15,14 @@ interface Props {
   class?: string;
 }
 const { address = SITE.mail, subject, label, fallback = '/impressum/', class: cls } = Astro.props;
-const [user, domain] = address.split('@');
+const [user = '', domain = ''] = address.split('@');
+// Ohne Leerraum zwischen den Stücken, sonst stünde ein Leerzeichen in der Adresse
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const shown = `<span class="ws-mail-addr"><span>${esc(user)}</span><span class="ws-mail-brk"></span><span data-ws-mail-at>[at]${esc(domain)}</span></span>`;
 ---
 
-<a
-  class={cls}
-  href={fallback}
-  data-ws-mail-user={user}
-  data-ws-mail-domain={domain}
-  data-ws-mail-subject={subject}
-  data-ws-mail-show={label ? undefined : ''}
->
-  {label ?? `${user}[at]${domain}`}
+<a class={cls} href={fallback} data-ws-mail-user={user} data-ws-mail-domain={domain} data-ws-mail-subject={subject}>
+  {label ?? <Fragment set:html={shown} />}
 </a>
 
 <script>
@@ -32,6 +31,7 @@ const [user, domain] = address.split('@');
     const address = `${a.dataset.wsMailUser}@${a.dataset.wsMailDomain}`;
     const subject = a.dataset.wsMailSubject;
     a.href = `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
-    if (a.hasAttribute('data-ws-mail-show')) a.textContent = address;
+    const at = a.querySelector('[data-ws-mail-at]');
+    if (at) at.textContent = `@${a.dataset.wsMailDomain}`;
   }
 </script>

@@ -1,9 +1,8 @@
 ---
-// Karte eines Workshops in der Vorschau (Entwurf „workshops“): Motiv, Thema und Material, Eckdaten, Zielgruppe, Details.
+// Karte eines Workshops in der Vorschau (Entwurf „workshops“): Motiv, Thema, Eckdaten, Zielgruppe, Details.
 import type { CollectionEntry } from 'astro:content';
-import { MATERIALS } from '../../../data/materials';
 import Motif from '../Motif.astro';
-import { matClass, preview, workshopTopicOf } from '../ws';
+import { matClass, preview, topicOf } from '../ws';
 
 interface Props {
   entry: CollectionEntry<'workshops'>;
@@ -18,9 +17,7 @@ const facts = [d.duration, d.level, d.format, `max. ${d.groupSize} Personen`];
     <Motif id={entry.id} material={d.material} title={d.short} short={d.teaser} />
   </div>
   <div class="ws-card__body">
-    <p class="ws-kicker">
-      {workshopTopicOf(d.material)} · {MATERIALS[d.material].name}
-    </p>
+    <p class="ws-kicker">{topicOf(d.material)}</p>
     <h3>{d.short}</h3>
     <p>{d.teaser}</p>
     <ul class="facts" aria-label="Eckdaten">

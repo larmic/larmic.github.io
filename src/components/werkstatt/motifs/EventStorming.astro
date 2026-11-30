@@ -1,6 +1,7 @@
 ---
-// Motiv aus dem Entwurf: Zeitstrahl aus Zetteln (Event Storming). Auf der Karte klein und dekorativ,
-// im Kopf der Workshop-Seite mit Zettel-Arten und Legende.
+// Motiv aus dem Entwurf: Zeitstrahl aus Zetteln (Event Storming) am Beispiel Ticketkauf.
+// Auf der Karte klein und dekorativ (alle vier Zettel in einer Reihe), im Kopf der Workshop-Seite mit Zettel-Arten und Legende.
+// Risiko-Zettel sind rot wie im Event Storming üblich (--n-hot in werkstatt.css).
 import Note from '../Note.astro';
 
 interface Props {
@@ -8,39 +9,32 @@ interface Props {
 }
 const { variant = 'card' } = Astro.props;
 const LEGEND = [
-  ['Ereignis', 'var(--n-event)'],
-  ['Befehl', 'var(--n-cmd)'],
   ['Akteur', 'var(--n-actor)'],
-  ['Regel', 'var(--n-policy)'],
-  ['Hotspot', 'var(--n-hot)'],
+  ['Befehl', 'var(--n-cmd)'],
+  ['Ereignis', 'var(--n-event)'],
+  ['Risiko (Hotspot)', 'var(--n-hot)'],
 ];
 ---
 
 {variant === 'hero' ? (
-  <div>
+  <div class="es">
     <figure class="ws-board ws-motif">
-      <div class="ws-timeline">
+      <div class="ws-timeline es-tl">
         <Note kind="actor" tilt="l3" label="Akteur">
-          Prüfling
+          Benutzer
         </Note>
         <Note kind="cmd" tilt="r2" label="Befehl">
-          Prüfung anmelden
+          Ticket kaufen
         </Note>
         <Note tilt="l1" label="Ereignis">
-          Prüfung angemeldet
+          Ticket gekauft
         </Note>
-        <Note kind="policy" tilt="r3" label="Regel">
-          Termin frei?
-        </Note>
-        <Note tilt="l2" label="Ereignis">
-          Prüfung bestanden
-        </Note>
-        <Note kind="hot" tilt="r1" label="Hotspot">
-          Wer bestätigt?
+        <Note kind="hot" tilt="r1" label="Risiko">
+          Tickets ausverkauft
         </Note>
       </div>
       <p class="ws-time-axis">Zeit</p>
-      <figcaption>Ein Beispielprozess, Schritt für Schritt an der Wand.</figcaption>
+      <figcaption>Ein Ticketkauf, Schritt für Schritt an der Wand.</figcaption>
     </figure>
     <p class="ws-legend">
       {LEGEND.map(([label, color]) => (
@@ -52,16 +46,43 @@ const LEGEND = [
     </p>
   </div>
 ) : (
-  <div aria-hidden="true">
-    <div class="ws-timeline ws-timeline--mini">
-      <Note kind="cmd" tilt="l2">
-        Prüfung anmelden
+  <div class="es" aria-hidden="true">
+    <div class="ws-timeline ws-timeline--mini es-mini">
+      <Note kind="actor" tilt="r2">
+        Benutzer
       </Note>
-      <Note tilt="r1">Prüfung angemeldet</Note>
+      <Note kind="cmd" tilt="l2">
+        Ticket kaufen
+      </Note>
+      <Note tilt="r1">Ticket gekauft</Note>
       <Note kind="hot" tilt="l1">
-        Wer bestätigt?
+        Tickets aus&shy;verkauft
       </Note>
     </div>
     <p class="ws-time-axis">Zeit</p>
   </div>
 )}
+
+<style>
+  /* Karte: alle vier Zettel in einer Reihe, dafür etwas enger */
+  :global(.ws) .es-mini {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :global(.ws) .es-mini :global(.ws-note) {
+    font-size: 12px;
+    padding: 7px 6px 9px;
+  }
+  /* Vier Zettel: zwei mal zwei; alle in einer Reihe nur, wenn die Tafel die volle Breite hat
+     (ab 860 px steht sie in der schmalen rechten Spalte des Kopfs) */
+  @container ws (min-width: 640px) and (max-width: 859px) {
+    :global(.ws) .es-tl {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @container ws (min-width: 860px) {
+    :global(.ws) .es-tl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

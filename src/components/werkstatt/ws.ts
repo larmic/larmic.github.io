@@ -1,6 +1,6 @@
 // Reine Helfer der Werkstatt-Vorschau unter /redesign/ (siehe docs/redesign.md).
 // Jeder interne Link der Vorschau entsteht über preview(), nie als Literal.
-import { MATERIALS, type Material } from '../../data/materials';
+import type { Material } from '../../data/materials';
 
 export type Section = 'start' | 'workshops' | 'videos' | 'blog';
 
@@ -17,15 +17,13 @@ export const MAT = { hw: 'wood', ops: 'metal', ki: 'crystal', gr: 'grass' } as c
 
 export const matClass = (m: Material): string => `ws-mat-${MAT[m]}`;
 
-/** Thema eines Materials, z. B. 'DevOps, Infrastruktur' (Etikett an Videos) */
-export const topicOf = (m: Material): string => MATERIALS[m].theme;
-
-/** Thema eines Workshops in der Dachzeile der Karte, z. B. 'DevOps und Infrastruktur' (wie im Entwurf) */
-const WORKSHOP_TOPIC = {
+/** Sichtbares Thema eines Materials (Dachzeile der Workshops, Etikett an Videos), z. B. 'DevOps und Infrastruktur'.
+ *  Materialnamen (Holz, Metall, …) erscheinen in der Vorschau nie als Text, nur als Farbe. */
+const TOPIC = {
   hw: 'Architektur',
   ops: 'DevOps und Infrastruktur',
   ki: 'KI und Event Storming',
   gr: 'Testing',
 } as const satisfies Record<Material, string>;
 
-export const workshopTopicOf = (m: Material): string => WORKSHOP_TOPIC[m];
+export const topicOf = (m: Material): string => TOPIC[m];
