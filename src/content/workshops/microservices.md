@@ -12,14 +12,19 @@ level: "Anspruchsvoll"
 
 Zu kleine Services, unklare Grenzen, verteilte Monolithen: In der Praxis begegnen uns bei Microservices immer wieder dieselben Fallstricke. In diesem Workshop schauen wir uns an, welche Konzepte und Patterns eine Microservice-Architektur wirklich tragen, und vor allem, warum.
 
-Dafür bauen wir zwei Tage lang an einer Reisebuchung mit Hotel, Flug und Mietwagen. Kurze Vorträge wechseln sich mit Gruppenarbeit an User Stories ab, der Schwerpunkt liegt klar auf dem Hands-on-Teil. Deinen eigenen Booking-Service schreibst du in deiner Sprache und hängst ihn in die laufende Landschaft ein.
+Dafür bauen wir zwei Tage lang an einer Reisebuchung mit Hotel, Flug und Mietwagen. Kurze Vorträge wechseln sich mit Gruppenarbeit an User Stories ab, der Schwerpunkt liegt klar auf dem Hands-on-Teil. Im Team erweiterst du Story für Story einen eigenen Booking-Service in eurer Sprache und hängst ihn in die laufende Landschaft ein. Dazu kommen eine Design-Session am Flipchart und drei Spiele.
+
+![Workshop-Raum: Teilnehmende an einem langen weißen Konferenztisch mit Laptops und Kaffeetassen, einige stehen, an der Wand Lüftungsrohre und ein Wandbild mit Binärzahlen](../../assets/workshops/microservices_gruppe.webp)
+![Ein Teilnehmer am Laptop, daneben auf der Leinwand die Folie „Alles oder nichts“ zur Saga: drei Buchungen, am Ende ist alles da oder nichts mehr gebucht](../../assets/workshops/microservices_saga.webp)
 
 ## Themen u. a.
 
+* Twelve-Factor App
+* REST vs. RESTful
 * Service Discovery
 * Resilience mit Circuit Breaker und Bulkhead
-* Saga und CQRS
-* Distributed Tracing und Twelve-Factor
+* Saga mit Orchestration und Choreography
+* Distributed Tracing
 
 Microservices-Vorwissen brauchst du nicht, die Patterns erarbeiten wir gemeinsam. Ohne Architekturerfahrung werden zwei Tage voller neuer Themen aber sehr dicht.
 
