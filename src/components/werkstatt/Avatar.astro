@@ -8,7 +8,8 @@ interface Props {
   label?: string;
 }
 const { size = 'lg', label = 'Lars Michaelis' } = Astro.props;
-const px = size === 'sm' ? 44 : 84;
+// Größte Darstellung: lg 144 px (werkstatt.css, 18.), mit 3× gut unter den 512 px der Quelle
+const px = size === 'sm' ? 44 : 144;
 ---
 
 <Image

@@ -1266,6 +1266,9 @@
   border-radius: var(--ws-radius);
   box-shadow: var(--ws-shadow);
   overflow: hidden;
+  /* Lochwand füllt die Karte bis unten, auch wenn die Nachbarkarte im Raster höher ist */
+  display: flex;
+  flex-direction: column;
 }
 .ws .ws-kit__head {
   padding: 16px 18px 12px;
@@ -1281,6 +1284,8 @@
 .ws .ws-kit__wall {
   display: flex;
   flex-wrap: wrap;
+  flex: 1;
+  align-content: flex-start;
   gap: 10px;
   padding: 18px;
   background-color: var(--mat-bg);
@@ -1319,10 +1324,16 @@
   gap: 14px;
 }
 .ws .ws-avatar {
-  width: 84px;
-  height: 84px;
+  width: 104px;
+  height: 104px;
   flex: none;
   display: block;
+}
+@container ws (min-width: 720px) {
+  .ws .ws-avatar {
+    width: 144px;
+    height: 144px;
+  }
 }
 .ws .ws-avatar--sm {
   width: 44px;
