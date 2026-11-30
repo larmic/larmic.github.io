@@ -117,44 +117,40 @@ const subject = `Workshop: ${d.short}`;
     width: 100%;
     height: auto;
   }
-  /* Ein Foto (allein im Absatz): breit steht es neben dem Einstieg wie im Entwurf, alles danach läuft wieder über die ganze Breite */
-  @container ws (min-width: 880px) {
-    .ws-prose.md:has(> p > img:only-child) {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      column-gap: 40px;
-      align-items: start;
-    }
-    .ws-prose.md:has(> p > img:only-child) > :global(*) {
-      grid-column: 1 / -1;
-    }
-    .ws-prose.md > :global(:has(~ p > img:only-child)) {
-      grid-column: 1;
-    }
-    .ws-prose.md > :global(p:has(> img:only-child)) {
-      grid-column: 2;
-      /* über alle Zeilen des Einstiegs; leere Zeilen haben keine Höhe, weil der Abstand per margin entsteht */
-      grid-row: 1 / span 40;
-      margin-top: 2.4em;
-    }
+  /* Fotos (allein oder Zeile für Zeile im selben Absatz) sind Abzüge an der Wand: Papierrand, Nadel, leicht gedreht.
+     Ab 880 px stehen sie rechts neben dem Einstieg und sind beim Öffnen der Seite sichtbar; alles danach läuft wieder
+     über die ganze Breite. Mehrere Fotos werden übereinander geheftet und aufgefächert, jedes bleibt ohne Hover gut
+     sichtbar (Touch hat kein Hover); Hover oder Tippen holt eines nach vorn. Kein automatischer Wechsel.
+     Schmal stehen die Fotos untereinander. Breiten passen zu den sizes in PreviewLinks.astro. */
+  .ws-prose.md > :global(p:has(> img)) {
+    margin-block: 1.6em;
+    padding-inline: 6px;
   }
-  /* Mehrere Fotos (Zeile für Zeile im selben Absatz): Fotos an der Wand, kein automatischer Wechsel.
-     Schmal untereinander. Ab 720 px übereinander geheftet und aufgefächert: Jedes Foto überdeckt das nächste nur zu
-     einem Drittel, beide bleiben ohne Hover gut sichtbar (Touch hat kein Hover). Hover oder Tippen holt ein Foto nach
-     vorn; die kleine Bewegung dabei nur ohne reduced motion. */
   .ws-prose.md > :global(p:has(> img + img)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
-    margin-block: 1.6em;
-    padding-inline: 6px;
+  }
+  .ws-prose.md > :global(p > img) {
+    box-sizing: border-box;
+    /* Fotoabzug: Rand aus Papier, die Nadel liegt im oberen Rand */
+    padding: 22px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 11px, var(--ws-marker) 0 5px, transparent 5.5px) no-repeat,
+      var(--n-paper);
+    border-radius: 2px;
+    box-shadow: var(--ws-note-shadow);
+    rotate: -1.2deg;
+  }
+  .ws-prose.md > :global(p > img:nth-of-type(even)) {
+    rotate: 1deg;
   }
   @container ws (min-width: 720px) {
     .ws-prose.md > :global(p:has(> img + img)) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0;
       align-items: start;
-      padding-bottom: 56px;
+      padding-bottom: 40px;
     }
     .ws-prose.md > :global(p:has(> img + img) > img) {
       grid-row: 1;
@@ -165,13 +161,33 @@ const subject = `Workshop: ${d.short}`;
     }
     .ws-prose.md > :global(p:has(> img + img) > img:nth-of-type(even)) {
       grid-column: 2 / span 2;
-      margin-top: 56px;
+      margin-top: 40px;
       z-index: 2;
     }
     .ws-prose.md > :global(p:has(> img + img) > img:is(:hover, :active)) {
       z-index: 3;
       rotate: 0deg;
       cursor: default;
+    }
+  }
+  @container ws (min-width: 880px) {
+    .ws-prose.md:has(> p > img) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      column-gap: 40px;
+      align-items: start;
+    }
+    .ws-prose.md:has(> p > img) > :global(*) {
+      grid-column: 1 / -1;
+    }
+    .ws-prose.md > :global(:has(~ p > img)) {
+      grid-column: 1;
+    }
+    .ws-prose.md > :global(p:has(> img)) {
+      grid-column: 2;
+      /* über alle Zeilen des Einstiegs; leere Zeilen haben keine Höhe, weil der Abstand per margin entsteht */
+      grid-row: 1 / span 40;
+      margin-top: 2.4em;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -185,20 +201,6 @@ const subject = `Workshop: ${d.short}`;
         translate: 0 -4px;
       }
     }
-  }
-  .ws-prose.md > :global(p:has(> img + img) > img) {
-    box-sizing: border-box;
-    /* Fotoabzug: Rand aus Papier, die Nadel liegt im oberen Rand */
-    padding: 22px 10px 10px;
-    background:
-      radial-gradient(circle at 50% 11px, var(--ws-marker) 0 5px, transparent 5.5px) no-repeat,
-      var(--n-paper);
-    border-radius: 2px;
-    box-shadow: var(--ws-note-shadow);
-    rotate: -1.2deg;
-  }
-  .ws-prose.md > :global(p:has(> img + img) > img:nth-of-type(even)) {
-    rotate: 1deg;
   }
   /* Listen im Markdown als Zettel-Gruppe (wie .ws-notes im Entwurf): gerade, Farbe wechselt, Text bleibt Liste */
   .ws-prose.md > :global(ul) {
