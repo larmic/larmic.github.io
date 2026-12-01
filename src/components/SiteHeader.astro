@@ -1,9 +1,10 @@
 ---
-// Kopf jeder Seite: Marke, Navigation (Start, Workshops, Videos) und die kompakte Pilz-Tür zum Kinderspiel.
+// Kopf jeder Seite: Hinweiszeile „private Homepage“, Marke, Navigation (Start, Workshops, Videos) und die kompakte Pilz-Tür.
+// Die Hinweiszeile ist reiner Text (kein Link, kein Schließen-Knopf), ruhig gehalten: kein Gold, keine Akzentfarbe.
 // aria-current="page" nur, wenn der Link die Seite selbst ist, "true" auf Unterseiten des Bereichs.
 // Der Blog steht bewusst nicht in der Navigation (wird überarbeitet): Auf /blog/ ist kein Punkt aktiv.
 // Pilz-Tür wie im Fuß: normaler Link im selben Tab, kein target/rel/aria-label/aria-current, ↗ aria-hidden, Domain sr-only.
-import { MITWACHSEN } from '../data/site';
+import { MITWACHSEN, PRIVATE_NOTE } from '../data/site';
 import GrassCube from './GrassCube.astro';
 import Mushroom from './Mushroom.astro';
 import type { Section } from './ws';
@@ -23,6 +24,27 @@ const current = (item: (typeof items)[number]) =>
 ---
 
 <header class="ws-top">
+  <div class="ws-privat">
+    <div class="ws-wrap">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path
+          d="M2.5 7.5 8 3l5.5 4.5M4 6.5V13h3V9.5h2V13h3V6.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+      <p>
+        <strong>{PRIVATE_NOTE.lead}</strong>
+        <span class="sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="more">{PRIVATE_NOTE.more}</span>
+      </p>
+    </div>
+  </div>
   <div class="ws-wrap">
     <a class="ws-brand" href="/">
       <GrassCube class="ws-cube" />
@@ -53,6 +75,53 @@ const current = (item: (typeof items)[number]) =>
 </header>
 
 <style>
+  /* Hinweiszeile: einen Ton dunkler als der Kopf, 14 px grau, Kern fett in Tinte. Ab 600 px eine Zeile,
+     darunter zwei (der Trennpunkt fällt weg, das Haus-Symbol bleibt als Einzug). Scoped, damit sie die
+     Kopfregel .ws .ws-top .ws-wrap (space-between, wrap) für ihr inneres Wrap schlägt. */
+  .ws-privat {
+    background: var(--ws-surface-2);
+    border-bottom: 1px solid var(--ws-line);
+    color: var(--ws-muted);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .ws-privat .ws-wrap {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 8px;
+    padding-block: 6px;
+  }
+  .ws-privat svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--ws-marker);
+  }
+  .ws-privat p {
+    margin: 0;
+  }
+  .ws-privat strong {
+    color: var(--ws-ink);
+    font-weight: 800;
+  }
+  .ws-privat .sep {
+    padding-inline: 0.2em;
+  }
+  @container ws (max-width: 599px) {
+    .ws-privat .ws-wrap {
+      padding-block: 7px;
+    }
+    .ws-privat .sep {
+      display: none;
+    }
+    .ws-privat .more {
+      display: block;
+    }
+  }
   /* Schmal: Marke und Tür in der ersten Zeile, Navigation darunter über die volle Breite.
      Breit: Marke, Navigation, Tür in einer Zeile. */
   .ws-door {

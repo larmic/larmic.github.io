@@ -6,6 +6,8 @@ import type { Material } from './materials';
 export const ROLE = 'Entwickler, Architekt, Speaker und Berater';
 /** Arbeitgeber und Vertragspartner für Workshops und Beratung */
 export const NEUSTA_URL = 'https://www.team-neusta.de/de';
+/** Hinweiszeile im Kopf jeder Seite: wessen Seite das ist und warum es trotzdem Workshops gibt */
+export const PRIVATE_NOTE = { lead: 'Meine private Homepage', more: 'Workshops biete ich als neusta-Mitarbeiter an' };
 
 export const SITE = {
   title: 'larmic.de',

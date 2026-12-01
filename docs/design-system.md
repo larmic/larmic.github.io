@@ -46,6 +46,7 @@ Nunito für alles, lokal über `@fontsource` (nur lateinische Zeichen, Gewichte 
 - **Faktenleiste** (`WorkshopFacts.astro`): Eckdaten gerade, nie auf Zetteln.
 - **Ich** (`Me.astro`): Lars als rundes Foto (`src/assets/lars-avatar.webp`, 1×/2×/3×) mit Sprechblase aus `BUBBLES`; klein im Fuß.
 - **Grasblock-Signet** (`GrassCube.astro`): der gleiche Würfel wie Favicon und App-Icons (`src/lib/voxel/`). Pixel gibt es sonst nur im Play-Symbol (`PLAY_PATH`).
+- **Hinweiszeile** (`.ws-privat`, erstes Element im Kopf jeder Seite): „Meine private Homepage · Workshops biete ich als neusta-Mitarbeiter an“, Text aus `PRIVATE_NOTE` (`src/data/site.ts`). Bewusst ruhig: `--ws-surface-2`, 14 px in `--ws-muted`, Kern fett in Tinte, kein Gold, kein Link, nicht schließbar, damit sie nicht wie ein Cookie-Banner wirkt. Ab 600 px eine Zeile, darunter zwei.
 - **Pilz-Tür** (`.ws-door` im Kopf, `.ws-exit` im Fuß): gestrichelter Rahmen, Fliegenpilz, „Mitwachsen ↗“. Regeln in `docs/specs/navigation.md`.
 - **404**: ein roter Zettel, der von der Wand gefallen ist.
 

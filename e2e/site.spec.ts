@@ -77,6 +77,17 @@ for (const path of PAGES)
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://larmic.de/og.png');
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
 
+    // Hinweiszeile im Kopf jeder Seite: private Homepage, Workshops über neusta; reiner Text ohne Links oder Knöpfe
+    const note = page.locator('header.ws-top .ws-privat');
+    await expect(note).toHaveCount(1);
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('Meine private Homepage');
+    await expect(note).toContainText('neusta');
+    await expect(note.locator('a, button')).toHaveCount(0);
+    // Skip-Link bleibt erstes Fokusziel
+    await page.keyboard.press('Tab');
+    await expect(page.locator(':focus')).toHaveClass(/ws-skip/);
+
     // Navigation: höchstens ein Bereich markiert, "page" nur, wenn der Link die Seite selbst ist
     const current = page.locator('.ws-nav a[aria-current]');
     const section = sectionOf(path);
